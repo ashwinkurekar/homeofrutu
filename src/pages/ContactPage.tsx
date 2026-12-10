@@ -1,0 +1,263 @@
+import { useState } from 'react';
+import { Clock, Mail, MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { PageMeta } from '@/src/components/PageMeta';
+import { siteConfig } from '@/src/config/siteConfig';
+import { buildSupportWhatsAppUrl } from '@/src/services/whatsappService';
+
+export function ContactPage() {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [subject, setSubject] = useState('');
+  const [message, setMessage] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [mailtoHref, setMailtoHref] = useState('');
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nextErrors: Record<string, string> = {};
+    if (!name.trim()) nextErrors.name = 'Please enter your name.';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      nextErrors.email = 'Please enter a valid email address.';
+    }
+    if (!subject.trim()) nextErrors.subject = 'Please add a subject.';
+    if (message.trim().length < 10) {
+      nextErrors.message = 'Please enter a message of at least 10 characters.';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      setMailtoHref('');
+      return;
+    }
+
+    const body = [
+      `Name: ${name.trim()}`,
+      `Email: ${email.trim()}`,
+      '',
+      message.trim(),
+    ].join('\n');
+
+    const href = `mailto:${siteConfig.contact.supportEmail}?subject=${encodeURIComponent(
+      `[${siteConfig.brandName}] ${subject.trim()}`
+    )}&body=${encodeURIComponent(body)}`;
+
+    setMailtoHref(href);
+  };
+
+  return (
+    <div className="bg-white">
+      <PageMeta
+        title={`Contact Us — ${siteConfig.brandName}`}
+        description={`Reach ${siteConfig.brandName} customer support via WhatsApp (${siteConfig.whatsapp.displayNumber}), email, or our Mumbai sample studio address.`}
+      />
+
+      <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
+            Client Concierge · {siteConfig.brandName}
+          </p>
+          <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-2">
+            Contact Us
+          </h1>
+          <p className="text-sm sm:text-base text-[#5C4D44] mt-3 max-w-2xl">
+            Questions about sizing, custom sleeve notes, order availability, or exchanges? Our studio team responds personally via WhatsApp and email.
+          </p>
+        </div>
+      </section>
+
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-12">
+        {/* Left: Direct Channels */}
+        <div className="lg:col-span-5 space-y-6">
+          <div className="p-6 bg-[#FAF8F5] border border-[#E6E0D8] space-y-5">
+            <h2 className="font-editorial text-2xl font-medium text-[#141210]">
+              Direct Channels
+            </h2>
+
+            <div className="space-y-4 text-sm text-[#3B302B]">
+              <div className="flex items-start gap-3">
+                <MessageCircle className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
+                <div>
+                  <p className="font-semibold text-[#141210]">WhatsApp Order &amp; Styling Desk</p>
+                  <p className="text-[#5C4D44] tabular-nums">{siteConfig.whatsapp.displayNumber}</p>
+                  <a
+                    href={buildSupportWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-2 px-4 py-2 bg-[#231917] text-white text-xs font-medium hover:bg-[#3A2B27] transition-colors"
+                  >
+                    <span>Message on WhatsApp</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
+                <Phone className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
+                <div>
+                  <p className="font-semibold text-[#141210]">Business Phone</p>
+                  <p className="text-[#5C4D44] tabular-nums">{siteConfig.contact.phoneDisplay}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
+                <Mail className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
+                <div>
+                  <p className="font-semibold text-[#141210]">Customer Support Email</p>
+                  <a
+                    href={`mailto:${siteConfig.contact.supportEmail}`}
+                    className="text-[#5C4D44] underline underline-offset-4 hover:text-[#141210]"
+                  >
+                    {siteConfig.contact.supportEmail}
+                  </a>
+                  <p className="text-xs text-[#6E6259] mt-0.5">{siteConfig.contact.responseWindow}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
+                <Clock className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
+                <div>
+                  <p className="font-semibold text-[#141210]">Business Hours</p>
+                  <p className="text-[#5C4D44]">{siteConfig.contact.businessHours}</p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
+                <MapPin className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
+                <div>
+                  <p className="font-semibold text-[#141210]">Studio Address (Editable Sample)</p>
+                  <p className="text-[#5C4D44]">{siteConfig.contact.studioAddressLine1}</p>
+                  <p className="text-[#5C4D44]">{siteConfig.contact.studioAddressLine2}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-6 border border-[#E6E0D8] space-y-3">
+            <h3 className="text-sm font-semibold text-[#141210]">Quick Answers</h3>
+            <p className="text-xs text-[#5C4D44]">
+              Looking for dispatch timelines, size measurements, or exchange eligibility?
+            </p>
+            <div className="flex flex-wrap gap-3 text-xs font-medium">
+              <Link to="/faq" className="underline underline-offset-4 text-[#231917]">
+                Read FAQ
+              </Link>
+              <Link to="/size-guide" className="underline underline-offset-4 text-[#231917]">
+                Size Guide
+              </Link>
+              <Link to="/return-policy" className="underline underline-offset-4 text-[#231917]">
+                Return Policy
+              </Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Validated Contact Form with Mailto Fallback */}
+        <div className="lg:col-span-7">
+          <div className="p-6 sm:p-10 border border-[#E6E0D8] bg-white">
+            <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
+              Send an Inquiry
+            </h2>
+            <p className="text-xs text-[#6E6259] mt-1.5">
+              Frontend validation prepares a direct email draft for your mail client—no messages are transmitted to a backend server yet.
+            </p>
+
+            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#231917] mb-1">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Your name"
+                    className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                  />
+                  {errors.name && <p className="text-xs text-[#7D2E18] mt-1">{errors.name}</p>}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#231917] mb-1">
+                    Email Address *
+                  </label>
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                  />
+                  {errors.email && <p className="text-xs text-[#7D2E18] mt-1">{errors.email}</p>}
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#231917] mb-1">
+                  Subject *
+                </label>
+                <input
+                  type="text"
+                  value={subject}
+                  onChange={(e) => setSubject(e.target.value)}
+                  placeholder="Sizing question, bulk order, exchange request..."
+                  className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                />
+                {errors.subject && <p className="text-xs text-[#7D2E18] mt-1">{errors.subject}</p>}
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-[#231917] mb-1">
+                  Message *
+                </label>
+                <textarea
+                  rows={5}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share your message or product SKU..."
+                  className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                />
+                {errors.message && <p className="text-xs text-[#7D2E18] mt-1">{errors.message}</p>}
+              </div>
+
+              <button
+                type="submit"
+                className="px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+              >
+                Prepare Email Draft
+              </button>
+            </form>
+
+            {mailtoHref && (
+              <div className="mt-6 p-4 bg-[#FAF8F5] border border-[#231917] space-y-2.5 text-xs text-[#3B302B]">
+                <p className="font-semibold text-[#141210]">
+                  Inquiry Validated — Ready to Send via Your Email App
+                </p>
+                <p>
+                  Because this storefront is in its frontend-only phase, no server submission was made. Click below to open your email application pre-addressed to{' '}
+                  <strong>{siteConfig.contact.supportEmail}</strong>, or message us faster on WhatsApp.
+                </p>
+                <div className="flex flex-wrap gap-3 pt-1">
+                  <a
+                    href={mailtoHref}
+                    className="px-4 py-2 bg-[#231917] text-white font-medium"
+                  >
+                    Open Email App
+                  </a>
+                  <a
+                    href={buildSupportWhatsAppUrl(`Hello ${siteConfig.brandName}, regarding "${subject.trim()}": ${message.trim()}`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-4 py-2 border border-[#231917] text-[#141210] font-medium"
+                  >
+                    Send on WhatsApp Instead
+                  </a>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,6 @@
+{
+  "name": "THREAD & FORM — Contemporary Indian Fashion & Everyday Tailoring",
+  "description": "THREAD & FORM is a contemporary minimalist womenswear boutique offering kurtis, dresses, co-ord sets, tops, bottoms, and everyday accessories with direct WhatsApp ordering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

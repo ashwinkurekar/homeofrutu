@@ -1,0 +1,50 @@
+/**
+ * CENTRAL BRAND & STOREFRONT CONFIGURATION
+ * Update brand identity, WhatsApp ordering number, contact email,
+ * shipping thresholds, and studio address in this single file.
+ */
+export const siteConfig = {
+  brandName: 'HOME OF RUTU',
+  brandShortName: 'HR',
+  tagline: 'Your Style, Your Story.',
+  description:
+    'HOME OF RUTU is a contemporary minimalist fashion house crafting breathable kurtis, tailored dresses, linen co-ord sets, and everyday essentials.',
+  currency: {
+    code: 'INR',
+    symbol: '₹',
+  },
+  whatsapp: {
+    countryCode: '91',
+    numberLocal: '8408948399',
+    numberInternational: '918408948399',
+    displayNumber: '+91 8408948399',
+    baseUrl: 'https://wa.me/918408948399',
+    defaultGreeting:
+      'Hello HOME OF RUTU team, I would like assistance with sizing, availability, or placing an order.',
+  },
+  contact: {
+    supportEmail: 'support@homeofrutu.example',
+    pressEmail: 'atelier@homeofrutu.example',
+    phoneDisplay: '+91 8408948399',
+    businessHours: 'Monday to Saturday, 10:30 AM – 6:30 PM IST',
+    responseWindow: 'Replies within 24–48 business hours',
+    studioAddressLine1: 'Atelier 14, Kala Ghoda Lane (Sample Address — Update Before Launch)',
+    studioAddressLine2: 'Fort, Mumbai, Maharashtra 400001, India',
+  },
+  shipping: {
+    freeShippingThreshold: 2499,
+    standardShippingFee: 149,
+    estimatedDispatchDays: '2–4 business days',
+    estimatedDeliveryDays: '4–7 business days across India',
+  },
+  social: {
+    instagramLabel: '@homeofrutu',
+  },
+  copyrightText: '© 2026 HOME OF RUTU. All Rights Reserved.',
+  legalNotice:
+    'Sample storefront policy text — the store owner must review and finalize all legal, shipping, and privacy details prior to commercial launch.',
+} as const;
+
+export function formatINR(amount: number): string {
+  return `${siteConfig.currency.symbol}${amount.toLocaleString('en-IN')}`;
+}

@@ -1,0 +1,112 @@
+import {
+  AdminCategoryRecord,
+  AdminCustomerRecord,
+  AdminOrderRecord,
+} from '@/src/types/store';
+
+/**
+ * CLEARLY LABELLED DEMO DATA FOR /admin PREVIEW
+ * Replace with live Supabase queries during backend integration.
+ */
+export const demoAdminCategories: AdminCategoryRecord[] = [
+  { id: 'cat-1', name: 'Kurtis', slug: 'kurtis', description: 'Handloom and printed kurtis', displayOrder: 1 },
+  { id: 'cat-2', name: 'Dresses', slug: 'dresses', description: 'Maxi and midi dresses', displayOrder: 2 },
+  { id: 'cat-3', name: 'Co-ord Sets', slug: 'co-ord-sets', description: 'Matched linen & printed sets', displayOrder: 3 },
+  { id: 'cat-4', name: 'Tops', slug: 'tops', description: 'Poplin shirts and ribbed knits', displayOrder: 4 },
+  { id: 'cat-5', name: 'Bottoms', slug: 'bottoms', description: 'Trousers, straight pants, palazzos', displayOrder: 5 },
+  { id: 'cat-6', name: 'Accessories', slug: 'accessories', description: 'Tote bags and woven scarves', displayOrder: 6 },
+];
+
+export const demoAdminOrders: AdminOrderRecord[] = [
+  {
+    id: 'ord-1001',
+    orderNumber: 'TF-2026-1041',
+    customerName: 'Ananya Deshmukh (Demo)',
+    mobile: '+91 98XXXXXX12',
+    city: 'Pune',
+    itemsCount: 2,
+    totalAmount: 5398,
+    channel: 'WhatsApp',
+    status: 'Pending Confirmation',
+    createdAt: '2026-12-10 11:15',
+  },
+  {
+    id: 'ord-1002',
+    orderNumber: 'TF-2026-1040',
+    customerName: 'Meera Nair (Demo)',
+    mobile: '+91 97XXXXXX45',
+    city: 'Bengaluru',
+    itemsCount: 1,
+    totalAmount: 3699,
+    channel: 'WhatsApp',
+    status: 'Confirmed',
+    createdAt: '2026-12-09 18:40',
+  },
+  {
+    id: 'ord-1003',
+    orderNumber: 'TF-2026-1039',
+    customerName: 'Rhea Kapoor (Demo)',
+    mobile: '+91 99XXXXXX88',
+    city: 'New Delhi',
+    itemsCount: 3,
+    totalAmount: 6497,
+    channel: 'WhatsApp',
+    status: 'Dispatched',
+    createdAt: '2026-12-08 15:22',
+  },
+  {
+    id: 'ord-1004',
+    orderNumber: 'TF-2026-1038',
+    customerName: 'Kavita Iyer (Demo)',
+    mobile: '+91 96XXXXXX04',
+    city: 'Chennai',
+    itemsCount: 2,
+    totalAmount: 4398,
+    channel: 'WhatsApp',
+    status: 'Delivered',
+    createdAt: '2026-12-06 09:50',
+  },
+];
+
+export const demoAdminCustomers: AdminCustomerRecord[] = [
+  {
+    id: 'cust-1',
+    name: 'Ananya Deshmukh (Demo)',
+    mobile: '+91 98XXXXXX12',
+    email: 'ananya.demo@example.com',
+    city: 'Pune, MH',
+    ordersCount: 3,
+    totalSpent: 11240,
+    lastOrderDate: '2026-12-10',
+  },
+  {
+    id: 'cust-2',
+    name: 'Meera Nair (Demo)',
+    mobile: '+91 97XXXXXX45',
+    email: 'meera.demo@example.com',
+    city: 'Bengaluru, KA',
+    ordersCount: 2,
+    totalSpent: 7198,
+    lastOrderDate: '2026-12-09',
+  },
+  {
+    id: 'cust-3',
+    name: 'Rhea Kapoor (Demo)',
+    mobile: '+91 99XXXXXX88',
+    email: 'rhea.demo@example.com',
+    city: 'New Delhi, DL',
+    ordersCount: 4,
+    totalSpent: 15890,
+    lastOrderDate: '2026-12-08',
+  },
+  {
+    id: 'cust-4',
+    name: 'Kavita Iyer (Demo)',
+    mobile: '+91 96XXXXXX04',
+    email: 'kavita.demo@example.com',
+    city: 'Chennai, TN',
+    ordersCount: 1,
+    totalSpent: 4398,
+    lastOrderDate: '2026-12-06',
+  },
+];

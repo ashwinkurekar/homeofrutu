@@ -1,11 +1,9 @@
-import { useState } from 'react';
 import {
   ArrowRight,
-  Copy,
+  Lock,
   MessageCircle,
   Minus,
   Plus,
-  Share2,
   ShoppingBag,
   Trash2,
 } from 'lucide-react';
@@ -15,22 +13,7 @@ import { ProductVisual } from '@/src/components/ProductVisual';
 import { formatINR, siteConfig } from '@/src/config/siteConfig';
 import { useCatalog } from '@/src/context/AdminDemoContext';
 import { useCart } from '@/src/context/CartContext';
-import {
-  buildCartOrderWhatsAppMessage,
-  buildCartOrderWhatsAppUrl,
-  buildShareCartWhatsAppUrl,
-} from '@/src/services/whatsappService';
-import { CustomerOrderDetails } from '@/src/types/store';
-
-function triggerExternalLink(url: string) {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.target = '_blank';
-  anchor.rel = 'noopener noreferrer';
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-}
+import { buildSupportWhatsAppUrl } from '@/src/services/whatsappService';
 
 export function CartPage() {
   const { products } = useCatalog();
@@ -46,106 +29,28 @@ export function CartPage() {
     clearCart,
   } = useCart();
 
-  const [customer, setCustomer] = useState<CustomerOrderDetails>({
-    customerName: '',
-    mobileNumber: '',
-    deliveryAddress: '',
-    city: '',
-    state: '',
-    pinCode: '',
-    notes: '',
-  });
-  const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-  const [preparedOrderUrl, setPreparedOrderUrl] = useState('');
-  const [preparedOrderText, setPreparedOrderText] = useState('');
-  const [copiedOrder, setCopiedOrder] = useState(false);
-
-  const validateCustomerForm = (): boolean => {
-    const errors: Record<string, string> = {};
-    if (!customer.customerName.trim()) {
-      errors.customerName = 'Customer name is required.';
-    }
-    const digitsOnlyMobile = customer.mobileNumber.replace(/\D/g, '');
-    if (digitsOnlyMobile.length < 10) {
-      errors.mobileNumber = 'Please enter a valid 10-digit mobile number.';
-    }
-    if (!customer.deliveryAddress.trim()) {
-      errors.deliveryAddress = 'Delivery street address is required.';
-    }
-    if (!customer.city.trim()) {
-      errors.city = 'City is required.';
-    }
-    if (!customer.state.trim()) {
-      errors.state = 'State is required.';
-    }
-    if (!/^\d{6}$/.test(customer.pinCode.trim())) {
-      errors.pinCode = 'Please enter a valid 6-digit PIN code.';
-    }
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleOrderViaWhatsApp = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (items.length === 0) return;
-    if (!validateCustomerForm()) return;
-
-    const message = buildCartOrderWhatsAppMessage({
-      customer,
-      items,
-      subtotal,
-      shipping: estimatedShipping,
-      total: estimatedTotal,
-    });
-    const url = buildCartOrderWhatsAppUrl({
-      customer,
-      items,
-      subtotal,
-      shipping: estimatedShipping,
-      total: estimatedTotal,
-    });
-
-    setPreparedOrderText(message);
-    setPreparedOrderUrl(url);
-    triggerExternalLink(url);
-  };
-
-  const handleShareCartOnWhatsApp = () => {
-    if (items.length === 0) return;
-    const shareUrl = buildShareCartWhatsAppUrl({
-      items,
-      subtotal,
-      shipping: estimatedShipping,
-      total: estimatedTotal,
-    });
-    triggerExternalLink(shareUrl);
-  };
-
-  const handleCopyOrderSummary = async () => {
-    if (!preparedOrderText) return;
-    try {
-      await navigator.clipboard.writeText(preparedOrderText);
-      setCopiedOrder(true);
-      window.setTimeout(() => setCopiedOrder(false), 2000);
-    } catch {
-      // Clipboard fallback unavailable
-    }
-  };
+  const remainingForFreeShipping = Math.max(
+    0,
+    siteConfig.shipping.freeShippingThreshold - subtotal
+  );
 
   return (
     <div className="bg-white">
       <PageMeta
         title={`Shopping Cart — ${siteConfig.brandName}`}
-        description={`Review your ${siteConfig.brandName} shopping bag and complete your order request via WhatsApp.`}
+        description={`Review your ${siteConfig.brandName} shopping bag and proceed to secure website checkout.`}
       />
 
       <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
           <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
-            {siteConfig.brandName} · Checkout via WhatsApp
+            {siteConfig.brandName} · Shopping Bag
           </p>
           <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-1.5">
-            Shopping Cart <span className="text-[#6E6259] text-2xl sm:text-3xl tabular-nums">({itemCount})</span>
+            Shopping Cart{' '}
+            <span className="text-[#6E6259] text-2xl sm:text-3xl tabular-nums">
+              ({itemCount})
+            </span>
           </h1>
         </div>
       </section>
@@ -173,28 +78,18 @@ export function CartPage() {
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
             {/* Left: Cart Items */}
-            <div className="lg:col-span-7 space-y-6">
+            <div className="lg:col-span-8 space-y-6">
               <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
                 <p className="text-sm font-medium text-[#141210]">
                   Cart Items ({itemCount})
                 </p>
-                <div className="flex items-center gap-4">
-                  <button
-                    type="button"
-                    onClick={handleShareCartOnWhatsApp}
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-[#231917] hover:text-[#8C5A3C]"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>SHARE CART ON WHATSAPP</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={clearCart}
-                    className="text-xs text-[#6E6259] hover:text-[#141210] underline underline-offset-4"
-                  >
-                    Clear Cart
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={clearCart}
+                  className="text-xs text-[#6E6259] hover:text-[#141210] underline underline-offset-4"
+                >
+                  Clear Cart
+                </button>
               </div>
 
               <div className="divide-y divide-[#E6E0D8]">
@@ -337,15 +232,16 @@ export function CartPage() {
               </div>
             </div>
 
-            {/* Right: Totals + WhatsApp Delivery Form */}
-            <div className="lg:col-span-5 bg-[#FAF8F5] border border-[#E6E0D8] p-6 sm:p-8 space-y-6">
+            {/* Right: Order Summary & Website Checkout CTA */}
+            <div className="lg:col-span-4 bg-[#FAF8F5] border border-[#E6E0D8] p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
               <div>
                 <h2 className="font-editorial text-2xl font-medium text-[#141210]">
-                  Order Summary &amp; WhatsApp Checkout
+                  Order Summary
                 </h2>
                 <p className="text-xs text-[#6E6259] mt-1">
-                  Enter delivery details below to send your complete order request to{' '}
-                  {siteConfig.whatsapp.displayNumber}.
+                  {remainingForFreeShipping === 0
+                    ? 'Your bag qualifies for complimentary standard shipping.'
+                    : `Add ${formatINR(remainingForFreeShipping)} more for complimentary shipping.`}
                 </p>
               </div>
 
@@ -370,184 +266,37 @@ export function CartPage() {
                 </div>
               </div>
 
-              <form onSubmit={handleOrderViaWhatsApp} noValidate className="space-y-4">
-                <div>
-                  <label className="block text-xs font-medium text-[#231917] mb-1">
-                    Customer Name *
-                  </label>
-                  <input
-                    type="text"
-                    value={customer.customerName}
-                    onChange={(e) =>
-                      setCustomer((c) => ({ ...c, customerName: e.target.value }))
-                    }
-                    placeholder="Full name"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                  />
-                  {formErrors.customerName && (
-                    <p className="text-xs text-[#7D2E18] mt-1">{formErrors.customerName}</p>
+              <div className="space-y-3">
+                <Link
+                  to="/checkout"
+                  className="w-full py-4 px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors inline-flex items-center justify-center gap-2"
+                >
+                  <Lock className="w-3.5 h-3.5" />
+                  <span>Proceed to Checkout</span>
+                </Link>
+
+                <Link
+                  to="/shop"
+                  className="w-full py-3 px-6 bg-white border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium text-center block transition-colors"
+                >
+                  Continue Shopping
+                </Link>
+              </div>
+
+              <div className="pt-4 border-t border-[#E6E0D8] text-xs text-[#5C4D44] space-y-2">
+                <p>Need help with sizing or fit before paying online?</p>
+                <a
+                  href={buildSupportWhatsAppUrl(
+                    'Hello HOUSE OF RUTU support, I have a sizing or fabric question about items in my cart.'
                   )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#231917] mb-1">
-                    Mobile Number *
-                  </label>
-                  <input
-                    type="tel"
-                    value={customer.mobileNumber}
-                    onChange={(e) =>
-                      setCustomer((c) => ({ ...c, mobileNumber: e.target.value }))
-                    }
-                    placeholder="10-digit WhatsApp mobile number"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                  />
-                  {formErrors.mobileNumber && (
-                    <p className="text-xs text-[#7D2E18] mt-1">{formErrors.mobileNumber}</p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#231917] mb-1">
-                    Delivery Address *
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={customer.deliveryAddress}
-                    onChange={(e) =>
-                      setCustomer((c) => ({ ...c, deliveryAddress: e.target.value }))
-                    }
-                    placeholder="Flat / House No., Building, Street, Landmark"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                  />
-                  {formErrors.deliveryAddress && (
-                    <p className="text-xs text-[#7D2E18] mt-1">
-                      {formErrors.deliveryAddress}
-                    </p>
-                  )}
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-medium text-[#231917] mb-1">
-                      City *
-                    </label>
-                    <input
-                      type="text"
-                      value={customer.city}
-                      onChange={(e) =>
-                        setCustomer((c) => ({ ...c, city: e.target.value }))
-                      }
-                      placeholder="City"
-                      className="w-full px-3 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                    />
-                    {formErrors.city && (
-                      <p className="text-xs text-[#7D2E18] mt-1">{formErrors.city}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#231917] mb-1">
-                      State *
-                    </label>
-                    <input
-                      type="text"
-                      value={customer.state}
-                      onChange={(e) =>
-                        setCustomer((c) => ({ ...c, state: e.target.value }))
-                      }
-                      placeholder="State"
-                      className="w-full px-3 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                    />
-                    {formErrors.state && (
-                      <p className="text-xs text-[#7D2E18] mt-1">{formErrors.state}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-[#231917] mb-1">
-                      PIN Code *
-                    </label>
-                    <input
-                      type="text"
-                      maxLength={6}
-                      value={customer.pinCode}
-                      onChange={(e) =>
-                        setCustomer((c) => ({ ...c, pinCode: e.target.value }))
-                      }
-                      placeholder="6-digit PIN"
-                      className="w-full px-3 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm tabular-nums focus:outline-none"
-                    />
-                    {formErrors.pinCode && (
-                      <p className="text-xs text-[#7D2E18] mt-1">{formErrors.pinCode}</p>
-                    )}
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#231917] mb-1">
-                    Delivery / Sizing Notes (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={customer.notes}
-                    onChange={(e) =>
-                      setCustomer((c) => ({ ...c, notes: e.target.value }))
-                    }
-                    placeholder="Any sleeve length or delivery timing preference"
-                    className="w-full px-3.5 py-2.5 bg-white border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
-                  />
-                </div>
-
-                <div className="pt-2 space-y-2.5">
-                  <button
-                    type="submit"
-                    className="w-full py-4 px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors inline-flex items-center justify-center gap-2.5"
-                  >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>ORDER VIA WHATSAPP</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleShareCartOnWhatsApp}
-                    className="w-full py-3.5 px-6 bg-white border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#F3EFEA] transition-colors inline-flex items-center justify-center gap-2.5"
-                  >
-                    <Share2 className="w-4 h-4" />
-                    <span>SHARE CART ON WHATSAPP</span>
-                  </button>
-                </div>
-              </form>
-
-              {preparedOrderUrl && (
-                <div className="p-4 bg-white border border-[#231917] space-y-3 text-xs text-[#3B302B]">
-                  <p className="font-semibold text-[#141210]">
-                    Order Summary Prepared — Send in WhatsApp to Proceed
-                  </p>
-                  <p>
-                    Opening WhatsApp does not confirm an order automatically. Please tap <strong>Send</strong> inside your WhatsApp chat with{' '}
-                    <strong>{siteConfig.whatsapp.displayNumber}</strong>; {siteConfig.brandName} will verify availability and confirm your order.
-                  </p>
-                  <div className="flex flex-wrap gap-2.5">
-                    <a
-                      href={preparedOrderUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-4 py-2 bg-[#231917] text-white font-medium"
-                    >
-                      Open WhatsApp Chat
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleCopyOrderSummary}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 border border-[#E6E0D8] text-[#141210] font-medium"
-                    >
-                      <Copy className="w-3.5 h-3.5" />
-                      <span>{copiedOrder ? 'Copied!' : 'Copy Order Text'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#231917] font-medium underline underline-offset-4"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" />
+                  <span>Ask Customer Support on WhatsApp</span>
+                </a>
+              </div>
             </div>
           </div>
         )}

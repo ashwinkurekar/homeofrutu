@@ -8,11 +8,11 @@ import { buildSupportWhatsAppUrl } from '@/src/services/whatsappService';
 const FAQ_ITEMS = [
   {
     q: `How do I place an order on ${siteConfig.brandName}?`,
-    a: `Add your favourite pieces to the shopping bag (or click "Buy Now through WhatsApp" directly on any product page), enter your delivery details, and click ORDER VIA WHATSAPP. Send the pre-filled WhatsApp message to ${siteConfig.whatsapp.displayNumber} and our studio team will confirm stock availability and share payment steps.`,
+    a: 'Add your favourite pieces to your shopping cart, sign in to your HOUSE OF RUTU account, choose or add a delivery address on the checkout page, and complete payment securely through our online payment gateway.',
   },
   {
-    q: 'Is my order confirmed automatically when WhatsApp opens?',
-    a: 'No. Opening WhatsApp prepares your order summary, but your order is only confirmed once you send the message and receive a confirmation reply from our team.',
+    q: 'Can I place orders over WhatsApp?',
+    a: `No — all orders are placed and paid directly through our website checkout so your inventory and order history stay accurate. WhatsApp (${siteConfig.whatsapp.displayNumber}) is available strictly for customer support, sizing guidance, and product enquiries.`,
   },
   {
     q: 'How long does shipping take across India?',
@@ -20,15 +20,15 @@ const FAQ_ITEMS = [
   },
   {
     q: 'What if I am between two sizes?',
-    a: 'Our silhouettes are cut for comfortable movement in natural cotton and linen. If you prefer a more relaxed drape—especially in straight kurtis or tailored trousers—we recommend sizing up. You can also check our Size Guide or message us on WhatsApp for garment-specific measurements.',
+    a: `Our silhouettes are cut for comfortable movement in natural cotton and linen. If you prefer a more relaxed drape—especially in straight kurtis or tailored trousers—we recommend sizing up. You can also check our Size Guide or message our support team on WhatsApp (${siteConfig.whatsapp.displayNumber}) for garment-specific measurements.`,
   },
   {
     q: 'Can I exchange a garment for another size?',
     a: 'Yes, unworn garments with original tags intact are eligible for size exchange under our Return & Exchange Policy (editable sample terms below).',
   },
   {
-    q: 'Do you offer custom sleeve or length adjustments?',
-    a: `Please mention any minor length preference in the "Delivery / Sizing Notes" box during WhatsApp checkout, and our team will confirm feasibility before dispatch.`,
+    q: 'Where can I track my order status?',
+    a: 'Sign in to your My Account page at any time to view your order history, payment verification status, and shipping tracking details.',
   },
 ];
 
@@ -39,7 +39,7 @@ export function FaqPage() {
     <div className="bg-white">
       <PageMeta
         title={`Frequently Asked Questions — ${siteConfig.brandName}`}
-        description={`Answers to common questions about ordering via WhatsApp, sizing, shipping, and exchanges at ${siteConfig.brandName}.`}
+        description={`Answers to common questions about website checkout, payments, sizing, shipping, and exchanges at ${siteConfig.brandName}.`}
       />
 
       <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
@@ -86,7 +86,7 @@ export function FaqPage() {
           <div>
             <p className="text-sm font-semibold text-[#141210]">Still need assistance?</p>
             <p className="text-xs text-[#6E6259] mt-0.5">
-              Chat with our styling &amp; order desk on WhatsApp ({siteConfig.whatsapp.displayNumber}).
+              Chat with our styling &amp; customer support desk on WhatsApp ({siteConfig.whatsapp.displayNumber}).
             </p>
           </div>
           <a
@@ -284,7 +284,7 @@ export function ShippingPolicyPage() {
       sections={[
         {
           heading: '01. Order Confirmation & Dispatch',
-          body: `All orders submitted via WhatsApp (${siteConfig.whatsapp.displayNumber}) are verified for stock availability prior to confirmation. Confirmed orders for in-stock garments are dispatched within ${siteConfig.shipping.estimatedDispatchDays}.`,
+          body: `All orders placed through our website checkout are confirmed upon successful online payment verification. Confirmed orders for in-stock garments are dispatched within ${siteConfig.shipping.estimatedDispatchDays}.`,
         },
         {
           heading: '02. Shipping Rates Across India',
@@ -295,8 +295,8 @@ export function ShippingPolicyPage() {
           body: `Once dispatched, orders typically arrive within ${siteConfig.shipping.estimatedDeliveryDays} depending on your PIN code and courier serviceability.`,
         },
         {
-          heading: '04. Order Updates',
-          body: `Tracking details and courier partner links are shared directly on your WhatsApp order thread once your parcel leaves our studio.`,
+          heading: '04. Order Tracking & Assistance',
+          body: `Live order status and courier tracking numbers appear inside your My Account Order History. For delivery help, reach our WhatsApp support desk at ${siteConfig.whatsapp.displayNumber}.`,
         },
       ]}
     />
@@ -319,7 +319,7 @@ export function ReturnPolicyPage() {
         },
         {
           heading: '03. How to Request an Exchange',
-          body: `Message us on WhatsApp at ${siteConfig.whatsapp.displayNumber} or email ${siteConfig.contact.supportEmail} with your order details and reason for exchange within 7 days of receiving your parcel.`,
+          body: `Message our customer support desk on WhatsApp at ${siteConfig.whatsapp.displayNumber} or email ${siteConfig.contact.supportEmail} with your website order number and reason for exchange within 7 days of receiving your parcel.`,
         },
         {
           heading: '04. Damaged or Incorrect Parcels',
@@ -334,23 +334,23 @@ export function PrivacyPolicyPage() {
   return (
     <PolicyLayout
       title="Privacy Policy"
-      subtitle={`How ${siteConfig.brandName} handles personal contact details, cart data, and future account information.`}
+      subtitle={`How ${siteConfig.brandName} handles personal contact details, addresses, and payment verification data.`}
       sections={[
         {
-          heading: '01. Local Browser Storage (Current Phase)',
-          body: 'In this frontend storefront phase, your shopping cart and wishlist selections are stored locally in your browser using LocalStorage. No customer accounts or backend databases are active yet.',
+          heading: '01. Account & Profile Storage',
+          body: 'Customer accounts, saved delivery addresses, cart items, and order records are secured using Supabase Authentication and Row Level Security so only you (and authorized store administrators for fulfillment) can view your data.',
         },
         {
-          heading: '02. WhatsApp Order Details',
-          body: 'When you choose to place an order via WhatsApp, your name, mobile number, and delivery address are formatted into a message that you review and send directly to our business WhatsApp number.',
+          heading: '02. Payment Security',
+          body: 'Online payments are processed through Razorpay. We never store your card, UPI, or banking credentials on our servers—only verified transaction IDs and payment statuses are recorded.',
         },
         {
           heading: '03. Purpose of Information',
-          body: 'Contact and shipping details shared with us are used strictly to verify availability, dispatch your order, and provide customer support.',
+          body: 'Contact and shipping details shared during checkout are used strictly to verify payment, dispatch your order, and provide customer support.',
         },
         {
           heading: '04. Owner Review Notice',
-          body: `Before launching publicly or enabling user accounts, the ${siteConfig.brandName} owner must update this Privacy Policy with final legal entity details, cookie disclosures, and data retention practices.`,
+          body: `Before launching publicly, the ${siteConfig.brandName} owner must update this Privacy Policy with final legal entity details, cookie disclosures, and data retention practices.`,
         },
       ]}
     />
@@ -361,15 +361,15 @@ export function TermsPolicyPage() {
   return (
     <PolicyLayout
       title="Terms & Conditions"
-      subtitle={`Storefront usage terms, WhatsApp ordering terms, and pricing disclaimers for ${siteConfig.brandName}.`}
+      subtitle={`Storefront usage terms, online checkout terms, and pricing disclaimers for ${siteConfig.brandName}.`}
       sections={[
         {
           heading: '01. Acceptance of Terms',
           body: `By accessing and browsing ${siteConfig.brandName}, you agree to these sample terms of use. The store owner must review and finalize these terms prior to commercial launch.`,
         },
         {
-          heading: '02. WhatsApp Order Requests',
-          body: 'Submitting an order request through WhatsApp does not constitute a binding contract or confirmed purchase until our studio team verifies inventory and confirms your order in writing.',
+          heading: '02. Website Orders & Payment Verification',
+          body: 'All orders must be placed through the website checkout and are confirmed only after server-side payment verification completes successfully.',
         },
         {
           heading: '03. Product Descriptions & Colour Accuracy',

@@ -113,9 +113,9 @@ export function AboutPage() {
                     'Generous side-seam pockets, clean inner seam binding, and thoughtful hem lengths across sizes XS to XXL.',
                 },
                 {
-                  title: 'Personal WhatsApp Styling & Ordering',
+                  title: 'Personal WhatsApp Styling & Customer Support',
                   detail:
-                    `Direct, human assistance on ${siteConfig.whatsapp.displayNumber} for measurements, fabric queries, and order confirmation.`,
+                    `Direct, human assistance on ${siteConfig.whatsapp.displayNumber} for measurements, fabric queries, and post-order support.`,
                 },
                 {
                   title: 'Transparent Pricing & Honest Care',

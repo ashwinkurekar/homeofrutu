@@ -1,6 +1,6 @@
 /**
  * CENTRAL BRAND & STOREFRONT CONFIGURATION
- * Update brand identity, WhatsApp ordering number, contact email,
+ * Update brand identity, WhatsApp customer support number, contact email,
  * shipping thresholds, and studio address in this single file.
  */
 export const siteConfig = {
@@ -20,7 +20,7 @@ export const siteConfig = {
     displayNumber: '+91 7028532178',
     baseUrl: 'https://wa.me/917028532178',
     defaultGreeting:
-      'Hello HOUSE OF RUTU team, I would like assistance with sizing, availability, or placing an order.',
+      'Hello HOUSE OF RUTU support team, I have a question about sizing, fabric, or an existing website order.',
   },
   contact: {
     supportEmail: 'support@houseofrutu.example',

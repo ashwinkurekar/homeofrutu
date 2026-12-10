@@ -1,36 +1,68 @@
-import { useState } from 'react';
-import { Heart, Info, MessageCircle, ShoppingBag, User } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import {
+  Heart,
+  LogOut,
+  MapPin,
+  MessageCircle,
+  Package,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  User,
+} from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { PageMeta } from '@/src/components/PageMeta';
 import { formatINR, siteConfig } from '@/src/config/siteConfig';
+import { useAuth } from '@/src/context/AuthContext';
 import { useCart } from '@/src/context/CartContext';
 import { useWishlist } from '@/src/context/WishlistContext';
+import {
+  deleteCustomerAddress,
+  fetchCustomerAddresses,
+  fetchCustomerOrders,
+  saveCustomerAddress,
+} from '@/src/services/storefrontService';
 import { buildSupportWhatsAppUrl } from '@/src/services/whatsappService';
-
-function AuthPhaseNotice() {
-  return (
-    <div className="p-4 bg-[#FAF8F5] border border-[#E6E0D8] text-xs text-[#5C4D44] flex items-start gap-2.5">
-      <Info className="w-4 h-4 text-[#231917] shrink-0 mt-0.5" />
-      <span>
-        <strong className="text-[#141210]">Frontend Preview Phase:</strong> Customer accounts and password authentication will be activated when Supabase Auth is connected in the backend phase. No credentials are stored in browser storage.
-      </span>
-    </div>
-  );
-}
+import { OrderRecord, SavedAddress } from '@/src/types/store';
 
 export function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState('');
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/account';
+  const { signIn, user, isConfigured } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      navigate(redirectTo, { replace: true });
+    }
+  }, [user, navigate, redirectTo]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg('');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setNotice('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
-    setNotice(
-      'Sign-in is currently a frontend placeholder. Authentication will be activated once Supabase Auth is integrated.'
-    );
+    if (!password) {
+      setErrorMsg('Please enter your password.');
+      return;
+    }
+
+    setSubmitting(true);
+    const { error } = await signIn(email, password);
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMsg(error);
+      return;
+    }
+    navigate(redirectTo, { replace: true });
   };
 
   return (
@@ -46,7 +78,11 @@ export function LoginPage() {
           </h1>
         </div>
 
-        <AuthPhaseNotice />
+        {!isConfigured && (
+          <p className="p-3 bg-[#FAF8F5] border border-[#E6E0D8] text-xs text-[#5C4D44]">
+            Supabase environment variables are not configured. Please verify your Secrets panel.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
@@ -74,29 +110,34 @@ export function LoginPage() {
             </div>
             <input
               type="password"
-              disabled
-              placeholder="Enabled after backend integration"
-              className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#E6E0D8] text-sm text-[#8E837A]"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Enter your password"
+              className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
             />
           </div>
 
+          {errorMsg && (
+            <p className="p-3 bg-[#FDF3EF] border border-[#E3B4A4] text-xs text-[#7D2E18]">
+              {errorMsg}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+            disabled={submitting}
+            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] disabled:opacity-60 transition-colors"
           >
-            Sign In (Preview)
+            {submitting ? 'Signing In...' : 'Sign In'}
           </button>
         </form>
 
-        {notice && (
-          <p className="p-3 bg-[#FAF8F5] border border-[#231917] text-xs text-[#141210]">
-            {notice}
-          </p>
-        )}
-
         <div className="pt-4 border-t border-[#E6E0D8] flex items-center justify-between text-xs text-[#5C4D44]">
           <span>New to {siteConfig.brandName}?</span>
-          <Link to="/register" className="font-semibold text-[#231917] underline underline-offset-4">
+          <Link
+            to={`/register${redirectTo !== '/account' ? `?redirect=${encodeURIComponent(redirectTo)}` : ''}`}
+            className="font-semibold text-[#231917] underline underline-offset-4"
+          >
             Create an Account
           </Link>
         </div>
@@ -106,19 +147,52 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectTo = searchParams.get('redirect') || '/account';
+  const { signUp } = useAuth();
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setNotice('Please provide a valid full name and email address.');
+    setErrorMsg('');
+    setSuccessMsg('');
+
+    if (!name.trim()) {
+      setErrorMsg('Please enter your full name.');
       return;
     }
-    setNotice(
-      'Registration is a frontend placeholder right now. Accounts will be created via Supabase Auth in the next phase.'
-    );
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErrorMsg('Please enter a valid email address.');
+      return;
+    }
+    if (password.length < 6) {
+      setErrorMsg('Password must be at least 6 characters.');
+      return;
+    }
+
+    setSubmitting(true);
+    const { error, needsEmailConfirmation } = await signUp(name, email, password);
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMsg(error);
+      return;
+    }
+
+    if (needsEmailConfirmation) {
+      setSuccessMsg(
+        'Account created. Please check your email inbox to confirm your email address, then sign in.'
+      );
+    } else {
+      navigate(redirectTo, { replace: true });
+    }
   };
 
   return (
@@ -133,8 +207,6 @@ export function RegisterPage() {
             Create Account
           </h1>
         </div>
-
-        <AuthPhaseNotice />
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
@@ -165,29 +237,36 @@ export function RegisterPage() {
 
           <div>
             <label className="block text-xs font-medium text-[#231917] mb-1">
-              Password
+              Password (minimum 6 characters)
             </label>
             <input
               type="password"
-              disabled
-              placeholder="Enabled after backend integration"
-              className="w-full px-3.5 py-2.5 bg-[#FAF8F5] border border-[#E6E0D8] text-sm text-[#8E837A]"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Create a secure password"
+              className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
             />
           </div>
 
+          {errorMsg && (
+            <p className="p-3 bg-[#FDF3EF] border border-[#E3B4A4] text-xs text-[#7D2E18]">
+              {errorMsg}
+            </p>
+          )}
+          {successMsg && (
+            <p className="p-3 bg-[#FAF8F5] border border-[#231917] text-xs text-[#141210]">
+              {successMsg}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+            disabled={submitting}
+            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] disabled:opacity-60 transition-colors"
           >
-            Register (Preview)
+            {submitting ? 'Creating Account...' : 'Create Account'}
           </button>
         </form>
-
-        {notice && (
-          <p className="p-3 bg-[#FAF8F5] border border-[#231917] text-xs text-[#141210]">
-            {notice}
-          </p>
-        )}
 
         <div className="pt-4 border-t border-[#E6E0D8] flex items-center justify-between text-xs text-[#5C4D44]">
           <span>Already have an account?</span>
@@ -201,17 +280,33 @@ export function RegisterPage() {
 }
 
 export function ForgotPasswordPage() {
+  const { requestPasswordReset } = useAuth();
   const [email, setEmail] = useState('');
-  const [notice, setNotice] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [sentMsg, setSentMsg] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrorMsg('');
+    setSentMsg('');
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      setNotice('Please enter a valid email address.');
+      setErrorMsg('Please enter a valid email address.');
       return;
     }
-    setNotice(
-      'Password reset links will be sent via Supabase Auth once the backend integration phase is active.'
+
+    setSubmitting(true);
+    const { error } = await requestPasswordReset(email);
+    setSubmitting(false);
+
+    if (error) {
+      setErrorMsg(error);
+      return;
+    }
+
+    setSentMsg(
+      'If an account exists for that email, a password reset link has been sent to your inbox.'
     );
   };
 
@@ -226,9 +321,10 @@ export function ForgotPasswordPage() {
           <h1 className="font-editorial text-3xl font-medium text-[#141210] mt-1">
             Forgot Password
           </h1>
+          <p className="text-xs text-[#5C4D44] mt-2">
+            Enter your registered email address and we will send a secure password reset link.
+          </p>
         </div>
-
-        <AuthPhaseNotice />
 
         <form onSubmit={handleSubmit} noValidate className="space-y-4">
           <div>
@@ -244,19 +340,25 @@ export function ForgotPasswordPage() {
             />
           </div>
 
+          {errorMsg && (
+            <p className="p-3 bg-[#FDF3EF] border border-[#E3B4A4] text-xs text-[#7D2E18]">
+              {errorMsg}
+            </p>
+          )}
+          {sentMsg && (
+            <p className="p-3 bg-[#FAF8F5] border border-[#231917] text-xs text-[#141210]">
+              {sentMsg}
+            </p>
+          )}
+
           <button
             type="submit"
-            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+            disabled={submitting}
+            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] disabled:opacity-60 transition-colors"
           >
-            Request Reset (Preview)
+            {submitting ? 'Sending Link...' : 'Send Reset Link'}
           </button>
         </form>
-
-        {notice && (
-          <p className="p-3 bg-[#FAF8F5] border border-[#231917] text-xs text-[#141210]">
-            {notice}
-          </p>
-        )}
 
         <div className="pt-4 border-t border-[#E6E0D8] text-xs">
           <Link to="/login" className="font-semibold text-[#231917] underline underline-offset-4">
@@ -268,76 +370,241 @@ export function ForgotPasswordPage() {
   );
 }
 
+export function ResetPasswordPage() {
+  const navigate = useNavigate();
+  const { updatePassword } = useAuth();
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [errorMsg, setErrorMsg] = useState('');
+  const [doneMsg, setDoneMsg] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg('');
+    if (newPassword.length < 6) {
+      setErrorMsg('Password must be at least 6 characters.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setErrorMsg('Passwords do not match.');
+      return;
+    }
+    const { error } = await updatePassword(newPassword);
+    if (error) {
+      setErrorMsg(error);
+      return;
+    }
+    setDoneMsg('Password updated successfully. Redirecting to your account...');
+    window.setTimeout(() => navigate('/account'), 1500);
+  };
+
+  return (
+    <div className="bg-white py-14 sm:py-20 px-4">
+      <PageMeta title={`Set New Password — ${siteConfig.brandName}`} />
+      <div className="max-w-md mx-auto border border-[#E6E0D8] p-7 sm:p-10 space-y-6">
+        <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+          Set New Password
+        </h1>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#231917] mb-1">
+              New Password
+            </label>
+            <input
+              type="password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+            />
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#231917] mb-1">
+              Confirm Password
+            </label>
+            <input
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+            />
+          </div>
+          {errorMsg && <p className="text-xs text-[#7D2E18]">{errorMsg}</p>}
+          {doneMsg && <p className="text-xs text-[#3C6E47]">{doneMsg}</p>}
+          <button
+            type="submit"
+            className="w-full py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+          >
+            Update Password
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+type AccountTab = 'orders' | 'addresses' | 'profile';
+
 export function MyAccountPage() {
+  const { user, profile, isAdmin, loading, signOut, updateProfile } = useAuth();
   const { itemCount, estimatedTotal } = useCart();
   const { wishlistCount } = useWishlist();
 
-  return (
-    <div className="bg-white">
-      <PageMeta title={`My Account — ${siteConfig.brandName}`} />
+  const [activeTab, setActiveTab] = useState<AccountTab>('orders');
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
+  const [ordersTablesReady, setOrdersTablesReady] = useState<boolean>(true);
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [addressesTablesReady, setAddressesTablesReady] = useState<boolean>(true);
 
-      <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
-        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
-              Customer Portal · {siteConfig.brandName}
-            </p>
-            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-1.5">
-              My Account
-            </h1>
-          </div>
+  const [fullNameInput, setFullNameInput] = useState('');
+  const [phoneInput, setPhoneInput] = useState('');
+  const [profileStatus, setProfileStatus] = useState('');
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/login"
-              className="px-5 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
-            >
-              Sign In
-            </Link>
-            <Link
-              to="/register"
-              className="px-5 py-2.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.12em]"
-            >
-              Register
-            </Link>
-          </div>
-        </div>
-      </section>
+  const [showAddAddress, setShowAddAddress] = useState(false);
+  const [addrLabel, setAddrLabel] = useState('Home');
+  const [addrName, setAddrName] = useState('');
+  const [addrPhone, setAddrPhone] = useState('');
+  const [addrLine1, setAddrLine1] = useState('');
+  const [addrCity, setAddrCity] = useState('');
+  const [addrState, setAddrState] = useState('');
+  const [addrPin, setAddrPin] = useState('');
+  const [addrError, setAddrError] = useState('');
 
-      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <AuthPhaseNotice />
+  useEffect(() => {
+    if (!user) return;
+    setFullNameInput(profile?.fullName ?? '');
+    setPhoneInput(profile?.phone ?? '');
+    setAddrName(profile?.fullName ?? '');
+    setAddrPhone(profile?.phone ?? '');
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 border border-[#E6E0D8] space-y-3">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6259]">
-              <User className="w-4 h-4 text-[#231917]" />
-              <span>Profile Status</span>
+    fetchCustomerOrders(user.id)
+      .then(({ orders: list, tablesReady }) => {
+        setOrders(list);
+        setOrdersTablesReady(tablesReady);
+      })
+      .catch(() => setOrdersTablesReady(false));
+
+    fetchCustomerAddresses(user.id)
+      .then(({ addresses: list, tablesReady }) => {
+        setAddresses(list);
+        setAddressesTablesReady(tablesReady);
+      })
+      .catch(() => setAddressesTablesReady(false));
+  }, [user, profile]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileStatus('');
+    const { error } = await updateProfile(fullNameInput, phoneInput);
+    setProfileStatus(error ? error : 'Profile updated.');
+  };
+
+  const handleCreateAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddrError('');
+    if (!user) return;
+    if (
+      !addrName.trim() ||
+      !addrPhone.trim() ||
+      !addrLine1.trim() ||
+      !addrCity.trim() ||
+      !addrState.trim() ||
+      !/^\d{6}$/.test(addrPin.trim())
+    ) {
+      setAddrError('Please complete all address fields including a 6-digit PIN code.');
+      return;
+    }
+    const { address, error } = await saveCustomerAddress(user.id, {
+      label: addrLabel,
+      recipientName: addrName,
+      phone: addrPhone,
+      addressLine1: addrLine1,
+      addressLine2: '',
+      city: addrCity,
+      state: addrState,
+      pinCode: addrPin,
+      isDefault: addresses.length === 0,
+    });
+    if (error) {
+      setAddrError(error);
+      return;
+    }
+    if (address) {
+      setAddresses((prev) => [address, ...prev]);
+      setShowAddAddress(false);
+      setAddrLine1('');
+      setAddrCity('');
+      setAddrState('');
+      setAddrPin('');
+    }
+  };
+
+  const handleRemoveAddress = async (id: string) => {
+    const { error } = await deleteCustomerAddress(id);
+    if (!error) {
+      setAddresses((prev) => prev.filter((a) => a.id !== id));
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="max-w-[1100px] mx-auto px-4 py-20 text-center text-sm text-[#6E6259]">
+        Loading your account...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="bg-white">
+        <PageMeta title={`My Account — ${siteConfig.brandName}`} />
+        <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
+          <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
+                Customer Portal · {siteConfig.brandName}
+              </p>
+              <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-1.5">
+                My Account
+              </h1>
             </div>
-            <p className="text-lg font-medium text-[#141210]">Guest Browsing Session</p>
-            <p className="text-xs text-[#5C4D44]">
-              Your bag and wishlist are saved locally in this browser. Sign-in and saved addresses will go live with Supabase.
-            </p>
+            <div className="flex items-center gap-3">
+              <Link
+                to="/login"
+                className="px-5 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+              >
+                Sign In
+              </Link>
+              <Link
+                to="/register"
+                className="px-5 py-2.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.12em]"
+              >
+                Register
+              </Link>
+            </div>
           </div>
+        </section>
 
+        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-2 gap-6">
           <Link
             to="/cart"
-            className="p-6 border border-[#E6E0D8] hover:border-[#231917] transition-colors space-y-3 block"
+            className="p-6 border border-[#E6E0D8] hover:border-[#231917] transition-colors space-y-2 block"
           >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6259]">
               <ShoppingBag className="w-4 h-4 text-[#231917]" />
-              <span>Active Shopping Bag</span>
+              <span>Shopping Bag</span>
             </div>
             <p className="text-lg font-medium text-[#141210] tabular-nums">
               {itemCount} {itemCount === 1 ? 'Item' : 'Items'} · {formatINR(estimatedTotal)}
             </p>
             <p className="text-xs text-[#231917] underline underline-offset-4">
-              Review Cart &amp; Order via WhatsApp
+              Review Cart &amp; Proceed to Checkout
             </p>
           </Link>
 
           <Link
             to="/wishlist"
-            className="p-6 border border-[#E6E0D8] hover:border-[#231917] transition-colors space-y-3 block"
+            className="p-6 border border-[#E6E0D8] hover:border-[#231917] transition-colors space-y-2 block"
           >
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6259]">
               <Heart className="w-4 h-4 text-[#231917]" />
@@ -351,24 +618,332 @@ export function MyAccountPage() {
             </p>
           </Link>
         </div>
+      </div>
+    );
+  }
 
+  return (
+    <div className="bg-white">
+      <PageMeta title={`My Account — ${siteConfig.brandName}`} />
+
+      <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
+        <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
+              Welcome Back · {siteConfig.brandName}
+            </p>
+            <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-1.5">
+              {profile?.fullName || 'My Account'}
+            </h1>
+            <p className="text-xs text-[#6E6259] mt-1">{user.email}</p>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className="px-4 py-2.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.12em] bg-white"
+              >
+                Admin Dashboard
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div className="max-w-[1100px] mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
+        {/* Account Navigation Tabs */}
+        <div className="flex flex-wrap gap-2 border-b border-[#E6E0D8] pb-4">
+          {[
+            { id: 'orders' as AccountTab, label: 'Order History & Tracking', icon: Package },
+            { id: 'addresses' as AccountTab, label: 'Saved Addresses', icon: MapPin },
+            { id: 'profile' as AccountTab, label: 'Profile Settings', icon: User },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center gap-2 px-4 py-2.5 text-xs font-medium border transition-colors ${
+                  activeTab === tab.id
+                    ? 'bg-[#231917] text-white border-[#231917]'
+                    : 'bg-white text-[#5C4D44] border-[#E6E0D8] hover:border-[#231917]'
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* ORDERS TAB */}
+        {activeTab === 'orders' && (
+          <div className="space-y-4">
+            {!ordersTablesReady && (
+              <p className="p-4 bg-[#FAF8F5] border border-[#E6E0D8] text-xs text-[#5C4D44]">
+                The <code>orders</code> table has not been created in Supabase yet. Once you run the SQL migration, all website orders and tracking updates will appear here.
+              </p>
+            )}
+
+            {ordersTablesReady && orders.length === 0 ? (
+              <div className="p-10 bg-[#FAF8F5] border border-[#E6E0D8] text-center space-y-3">
+                <p className="font-editorial text-2xl text-[#141210]">No orders placed yet</p>
+                <p className="text-xs text-[#5C4D44]">
+                  Orders paid through website checkout will appear here with live tracking details.
+                </p>
+                <Link
+                  to="/shop"
+                  className="inline-block mt-2 px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+                >
+                  Explore Storefront
+                </Link>
+              </div>
+            ) : (
+              orders.map((ord) => (
+                <div key={ord.id} className="p-6 border border-[#E6E0D8] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#F0EBE4] text-xs">
+                    <div className="space-y-0.5">
+                      <p className="font-semibold text-sm text-[#141210]">
+                        Order #{ord.orderNumber}
+                      </p>
+                      <p className="text-[#6E6259]">
+                        Placed on {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                      </p>
+                    </div>
+                    <div className="text-right tabular-nums space-y-0.5">
+                      <p className="font-semibold text-sm text-[#141210]">
+                        {formatINR(ord.totalAmount)}
+                      </p>
+                      <p className="text-[#5C4D44]">
+                        Status: <strong className="capitalize">{ord.orderStatus.replace('_', ' ')}</strong> · Payment:{' '}
+                        <strong className="capitalize">{ord.paymentStatus}</strong>
+                      </p>
+                    </div>
+                  </div>
+
+                  {ord.trackingNumber && (
+                    <div className="p-3 bg-[#FAF8F5] text-xs text-[#141210]">
+                      Tracking: <strong>{ord.courierName || 'Courier'}</strong> —{' '}
+                      <span className="tabular-nums font-medium">{ord.trackingNumber}</span>
+                    </div>
+                  )}
+
+                  {ord.items && ord.items.length > 0 && (
+                    <ul className="divide-y divide-[#F0EBE4] text-xs">
+                      {ord.items.map((item) => (
+                        <li key={item.id} className="py-2 flex justify-between gap-4">
+                          <span>
+                            {item.productName} ({item.selectedSize}, {item.selectedColorName}) ×{' '}
+                            {item.quantity}
+                          </span>
+                          <span className="tabular-nums font-medium">
+                            {formatINR(item.lineTotal)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* ADDRESSES TAB */}
+        {activeTab === 'addresses' && (
+          <div className="space-y-5">
+            {!addressesTablesReady && (
+              <p className="p-4 bg-[#FAF8F5] border border-[#E6E0D8] text-xs text-[#5C4D44]">
+                The <code>addresses</code> table is not created in Supabase yet. Run the SQL migration to save delivery addresses to your account.
+              </p>
+            )}
+
+            <div className="flex justify-between items-center">
+              <h2 className="font-editorial text-2xl font-medium text-[#141210]">
+                Saved Delivery Addresses
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowAddAddress((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#231917] text-white text-xs font-medium"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Address</span>
+              </button>
+            </div>
+
+            {showAddAddress && (
+              <form
+                onSubmit={handleCreateAddress}
+                className="p-6 bg-[#FAF8F5] border border-[#E6E0D8] space-y-4 max-w-2xl"
+              >
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    value={addrLabel}
+                    onChange={(e) => setAddrLabel(e.target.value)}
+                    placeholder="Label (Home/Work)"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={addrName}
+                    onChange={(e) => setAddrName(e.target.value)}
+                    placeholder="Recipient Name"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                  />
+                  <input
+                    type="tel"
+                    value={addrPhone}
+                    onChange={(e) => setAddrPhone(e.target.value)}
+                    placeholder="Mobile Number"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                  />
+                </div>
+                <input
+                  type="text"
+                  value={addrLine1}
+                  onChange={(e) => setAddrLine1(e.target.value)}
+                  placeholder="Street Address, Flat/House No."
+                  className="w-full px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <input
+                    type="text"
+                    value={addrCity}
+                    onChange={(e) => setAddrCity(e.target.value)}
+                    placeholder="City"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                  />
+                  <input
+                    type="text"
+                    value={addrState}
+                    onChange={(e) => setAddrState(e.target.value)}
+                    placeholder="State"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm"
+                  />
+                  <input
+                    type="text"
+                    maxLength={6}
+                    value={addrPin}
+                    onChange={(e) => setAddrPin(e.target.value)}
+                    placeholder="6-digit PIN"
+                    className="px-3 py-2 bg-white border border-[#E6E0D8] text-sm tabular-nums"
+                  />
+                </div>
+                {addrError && <p className="text-xs text-[#7D2E18]">{addrError}</p>}
+                <button
+                  type="submit"
+                  className="px-5 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+                >
+                  Save Address
+                </button>
+              </form>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {addresses.map((addr) => (
+                <div
+                  key={addr.id}
+                  className="p-5 border border-[#E6E0D8] flex justify-between items-start gap-4"
+                >
+                  <div className="text-sm space-y-1">
+                    <p className="font-semibold text-[#141210]">
+                      {addr.label} · {addr.recipientName}
+                    </p>
+                    <p className="text-xs text-[#5C4D44]">
+                      {addr.addressLine1}, {addr.city}, {addr.state} — {addr.pinCode}
+                    </p>
+                    <p className="text-xs text-[#6E6259] tabular-nums">Phone: {addr.phone}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handleRemoveAddress(addr.id)}
+                    aria-label="Delete address"
+                    className="p-1.5 text-[#8E837A] hover:text-[#141210]"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* PROFILE TAB */}
+        {activeTab === 'profile' && (
+          <form
+            onSubmit={handleSaveProfile}
+            className="max-w-lg p-6 border border-[#E6E0D8] space-y-4"
+          >
+            <h2 className="font-editorial text-2xl font-medium text-[#141210]">
+              Profile Information
+            </h2>
+            <div>
+              <label className="block text-xs font-medium text-[#231917] mb-1">
+                Full Name
+              </label>
+              <input
+                type="text"
+                value={fullNameInput}
+                onChange={(e) => setFullNameInput(e.target.value)}
+                className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-[#231917] mb-1">
+                Mobile Phone
+              </label>
+              <input
+                type="tel"
+                value={phoneInput}
+                onChange={(e) => setPhoneInput(e.target.value)}
+                placeholder="+91 ..."
+                className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+              />
+            </div>
+            {profileStatus && (
+              <p className="text-xs font-medium text-[#231917]">{profileStatus}</p>
+            )}
+            <button
+              type="submit"
+              className="px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+            >
+              Save Profile
+            </button>
+          </form>
+        )}
+
+        {/* WhatsApp Customer Support Footer Box */}
         <div className="p-6 bg-[#FAF8F5] border border-[#E6E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h2 className="font-editorial text-2xl font-medium text-[#141210]">
-              Order Status &amp; Concierge Support
+              Need Order Assistance or Sizing Help?
             </h2>
             <p className="text-xs text-[#5C4D44] mt-1">
-              Placed an order via WhatsApp? Reply in your chat thread with {siteConfig.whatsapp.displayNumber} for live dispatch updates.
+              Message our customer support team on WhatsApp ({siteConfig.whatsapp.displayNumber}) with your website order number.
             </p>
           </div>
           <a
-            href={buildSupportWhatsAppUrl('Hello HOUSE OF RUTU, I would like to check on my WhatsApp order status.')}
+            href={buildSupportWhatsAppUrl(
+              'Hello HOUSE OF RUTU support team, I need assistance with my account or website order.'
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
           >
             <MessageCircle className="w-4 h-4" />
-            <span>Check Order on WhatsApp</span>
+            <span>WhatsApp Support</span>
           </a>
         </div>
       </div>

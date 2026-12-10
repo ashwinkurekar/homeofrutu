@@ -8,6 +8,16 @@ export type CategorySlug =
 
 export type StockStatus = 'In Stock' | 'Low Stock' | 'Out of Stock';
 
+export type OrderStatus =
+  | 'pending_payment'
+  | 'confirmed'
+  | 'packed'
+  | 'shipped'
+  | 'delivered'
+  | 'cancelled';
+
+export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
+
 export interface ProductColorOption {
   name: string;
   hex: string;
@@ -34,6 +44,7 @@ export interface Product {
   slug: string;
   name: string;
   category: CategorySlug;
+  categoryId?: string;
   categoryLabel: string;
   price: number;
   originalPrice?: number;
@@ -80,14 +91,72 @@ export interface CartItem {
   accentHex?: string;
 }
 
-export interface CustomerOrderDetails {
-  customerName: string;
-  mobileNumber: string;
-  deliveryAddress: string;
+export interface CustomerProfile {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+}
+
+export interface SavedAddress {
+  id: string;
+  userId?: string;
+  label: string;
+  recipientName: string;
+  phone: string;
+  addressLine1: string;
+  addressLine2?: string;
   city: string;
   state: string;
   pinCode: string;
+  isDefault: boolean;
+}
+
+export interface OrderItemRecord {
+  id: string;
+  productId: string | null;
+  productName: string;
+  sku: string;
+  selectedSize: string;
+  selectedColorName: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface PaymentRecord {
+  id: string;
+  provider: string;
+  razorpayOrderId: string | null;
+  razorpayPaymentId: string | null;
+  amountPaise: number;
+  currency: string;
+  method: string | null;
+  status: 'created' | 'authorized' | 'captured' | 'failed' | 'refunded';
+  verifiedAt: string | null;
+}
+
+export interface OrderRecord {
+  id: string;
+  orderNumber: string;
+  userId: string;
+  shippingName: string;
+  shippingPhone: string;
+  shippingAddress: string;
+  shippingCity: string;
+  shippingState: string;
+  shippingPinCode: string;
   notes?: string;
+  subtotal: number;
+  shippingFee: number;
+  totalAmount: number;
+  orderStatus: OrderStatus;
+  paymentStatus: PaymentStatus;
+  trackingNumber?: string;
+  courierName?: string;
+  createdAt: string;
+  items?: OrderItemRecord[];
+  payment?: PaymentRecord | null;
 }
 
 export interface AdminCategoryRecord {
@@ -106,8 +175,11 @@ export interface AdminOrderRecord {
   city: string;
   itemsCount: number;
   totalAmount: number;
-  channel: 'WhatsApp';
-  status: 'Pending Confirmation' | 'Confirmed' | 'Dispatched' | 'Delivered';
+  paymentStatus: PaymentStatus;
+  razorpayPaymentId?: string;
+  status: OrderStatus;
+  trackingNumber?: string;
+  courierName?: string;
   createdAt: string;
 }
 

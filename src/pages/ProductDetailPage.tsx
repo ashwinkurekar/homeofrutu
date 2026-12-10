@@ -10,7 +10,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { PageMeta } from '@/src/components/PageMeta';
 import { ProductCard } from '@/src/components/ProductCard';
 import { ProductVisual, ProductVisualMode } from '@/src/components/ProductVisual';
@@ -19,18 +19,8 @@ import { useCatalog } from '@/src/context/AdminDemoContext';
 import { useCart } from '@/src/context/CartContext';
 import { useWishlist } from '@/src/context/WishlistContext';
 import { getProductBySlug, getRelatedProducts } from '@/src/data/products';
-import { buildBuyNowWhatsAppMessage, buildBuyNowWhatsAppUrl } from '@/src/services/whatsappService';
+import { buildProductEnquiryWhatsAppUrl } from '@/src/services/whatsappService';
 import { ProductColorOption } from '@/src/types/store';
-
-function triggerExternalLink(url: string) {
-  const anchor = document.createElement('a');
-  anchor.href = url;
-  anchor.target = '_blank';
-  anchor.rel = 'noopener noreferrer';
-  document.body.appendChild(anchor);
-  anchor.click();
-  document.body.removeChild(anchor);
-}
 
 const GALLERY_VIEWS: Array<{ mode: ProductVisualMode; label: string }> = [
   { mode: 'primary', label: 'Primary View' },
@@ -40,8 +30,9 @@ const GALLERY_VIEWS: Array<{ mode: ProductVisualMode; label: string }> = [
 
 export function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const navigate = useNavigate();
   const { products } = useCatalog();
-  const { addToCart } = useCart();
+  const { addToCart, closeDrawer } = useCart();
   const { isWishlisted, toggleWishlist } = useWishlist();
 
   const product = slug ? getProductBySlug(products, slug) : undefined;
@@ -52,8 +43,6 @@ export function ProductDetailPage() {
   const [quantity, setQuantity] = useState<number>(1);
   const [validationError, setValidationError] = useState<string>('');
   const [addedFeedback, setAddedFeedback] = useState<boolean>(false);
-  const [whatsAppPreparedUrl, setWhatsAppPreparedUrl] = useState<string>('');
-  const [copiedMessage, setCopiedMessage] = useState<boolean>(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState<boolean>(false);
 
   useEffect(() => {
@@ -63,8 +52,6 @@ export function ProductDetailPage() {
     setQuantity(1);
     setValidationError('');
     setAddedFeedback(false);
-    setWhatsAppPreparedUrl('');
-    setCopiedMessage(false);
   }, [slug]);
 
   if (!product) {
@@ -112,34 +99,18 @@ export function ProductDetailPage() {
     window.setTimeout(() => setAddedFeedback(false), 2200);
   };
 
-  const handleBuyNowWhatsApp = () => {
+  const handleBuyNowCheckout = () => {
     if (!validateSelections() || !selectedColor) return;
-    const url = buildBuyNowWhatsAppUrl({
-      product,
-      selectedSize,
-      selectedColor,
-      quantity,
-    });
-    setWhatsAppPreparedUrl(url);
-    triggerExternalLink(url);
+    addToCart(product, selectedSize, selectedColor, quantity);
+    closeDrawer();
+    navigate('/checkout');
   };
 
-  const handleCopyBuyNowMessage = async () => {
-    if (!selectedSize || !selectedColor) return;
-    const text = buildBuyNowWhatsAppMessage({
-      product,
-      selectedSize,
-      selectedColor,
-      quantity,
-    });
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedMessage(true);
-      window.setTimeout(() => setCopiedMessage(false), 2000);
-    } catch {
-      // Clipboard fallback unavailable
-    }
-  };
+  const enquiryUrl = buildProductEnquiryWhatsAppUrl({
+    product,
+    selectedSize: selectedSize || undefined,
+    selectedColorName: selectedColor?.name,
+  });
 
   return (
     <div className="bg-white">
@@ -241,7 +212,7 @@ export function ProductDetailPage() {
                   <Star className="w-3.5 h-3.5 fill-[#231917] text-[#231917]" />
                   {product.rating.toFixed(1)}
                 </span>
-                <span>({product.reviewCount} sample reviews — demo data)</span>
+                <span>({product.reviewCount} reviews)</span>
               </div>
 
               {/* Price */}
@@ -390,7 +361,7 @@ export function ProductDetailPage() {
               </div>
             )}
 
-            {/* Action Buttons */}
+            {/* Action Buttons: Website Cart & Checkout + WhatsApp Enquiry Support */}
             <div className="space-y-3 pt-1">
               <div className="flex gap-3">
                 <button
@@ -430,43 +401,22 @@ export function ProductDetailPage() {
 
               <button
                 type="button"
-                onClick={handleBuyNowWhatsApp}
-                className="w-full inline-flex items-center justify-center gap-2.5 py-4 px-6 border border-[#231917] bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                onClick={handleBuyNowCheckout}
+                className="w-full py-4 px-6 border border-[#231917] bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+              >
+                Buy Now — Proceed to Checkout
+              </button>
+
+              <a
+                href={enquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 border border-[#E6E0D8] hover:border-[#231917] text-[#5C4D44] hover:text-[#141210] text-xs font-medium transition-colors"
               >
                 <MessageCircle className="w-4 h-4" />
-                <span>Buy Now through WhatsApp ({siteConfig.whatsapp.displayNumber})</span>
-              </button>
+                <span>Product Enquiry on WhatsApp ({siteConfig.whatsapp.displayNumber})</span>
+              </a>
             </div>
-
-            {/* Honest WhatsApp Confirmation Handoff Notice */}
-            {whatsAppPreparedUrl && (
-              <div className="p-4 bg-[#FAF8F5] border border-[#231917] space-y-2.5 text-xs text-[#3B302B]">
-                <p className="font-semibold text-[#141210]">
-                  WhatsApp Order Message Ready — Not Confirmed Yet
-                </p>
-                <p>
-                  Please send the pre-filled message in WhatsApp to{' '}
-                  <strong>{siteConfig.whatsapp.displayNumber}</strong>. Your order is only confirmed once our studio replies to verify stock availability and details.
-                </p>
-                <div className="flex flex-wrap gap-3 pt-1">
-                  <a
-                    href={whatsAppPreparedUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#231917] text-white font-medium"
-                  >
-                    Open WhatsApp Again
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleCopyBuyNowMessage}
-                    className="px-4 py-2 border border-[#E6E0D8] bg-white font-medium text-[#141210]"
-                  >
-                    {copiedMessage ? 'Copied Message' : 'Copy Order Message'}
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* Fabric & Care */}
             <div className="pt-5 border-t border-[#E6E0D8] space-y-3 text-xs text-[#5C4D44]">

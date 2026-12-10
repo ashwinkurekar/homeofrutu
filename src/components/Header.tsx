@@ -552,7 +552,7 @@ export function Header() {
             </div>
 
             <div className="pt-6 border-t border-[#E6E0D8] text-xs text-[#6E6259]">
-              <p className="font-medium text-[#231917]">WhatsApp Order Desk</p>
+              <p className="font-medium text-[#231917]">WhatsApp Customer Support</p>
               <p className="mt-1">{siteConfig.whatsapp.displayNumber}</p>
             </div>
           </aside>

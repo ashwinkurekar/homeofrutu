@@ -163,7 +163,7 @@ export function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#6E6259]">
           <div className="space-y-1">
             <p>
-              {siteConfig.copyrightText} WhatsApp Ordering:{' '}
+              {siteConfig.copyrightText} WhatsApp Support:{' '}
               <a
                 href={buildSupportWhatsAppUrl()}
                 target="_blank"

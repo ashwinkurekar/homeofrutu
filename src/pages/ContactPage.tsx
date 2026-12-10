@@ -78,7 +78,7 @@ export function ContactPage() {
               <div className="flex items-start gap-3">
                 <MessageCircle className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
                 <div>
-                  <p className="font-semibold text-[#141210]">WhatsApp Order &amp; Styling Desk</p>
+                  <p className="font-semibold text-[#141210]">WhatsApp Support &amp; Product Enquiries</p>
                   <p className="text-[#5C4D44] tabular-nums">{siteConfig.whatsapp.displayNumber}</p>
                   <a
                     href={buildSupportWhatsAppUrl()}

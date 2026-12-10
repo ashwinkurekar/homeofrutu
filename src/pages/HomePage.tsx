@@ -14,7 +14,7 @@ import {
 const SAMPLE_TESTIMONIALS = [
   {
     quote:
-      'The linen co-ord set holds its structure through warm Mumbai afternoons without ever feeling stiff. Ordering over WhatsApp was clear and personal.',
+      'The linen co-ord set holds its structure through warm Mumbai afternoons without ever feeling stiff. Checkout was seamless and WhatsApp sizing support was super helpful.',
     author: 'Aditi Kulkarni',
     location: 'Mumbai · Verified Sample Review',
     purchased: 'Minimal Beige Co-ord Set',
@@ -327,7 +327,7 @@ export function HomePage() {
           </h2>
           <p className="text-sm sm:text-base text-[#5C4D44] mt-5 leading-relaxed">
             Born from a love for honest Indian textiles and calm architectural proportions,{' '}
-            <strong className="text-[#141210]">{siteConfig.brandName}</strong> designs small-batch clothing that feels effortless from morning errands to evening gatherings. Every piece is cut in breathable cottons, washed linens, and tactile blends—supported by personal styling and direct WhatsApp ordering.
+            <strong className="text-[#141210]">{siteConfig.brandName}</strong> designs small-batch clothing that feels effortless from morning errands to evening gatherings. Every piece is cut in breathable cottons, washed linens, and tactile blends—supported by seamless website checkout and personal WhatsApp customer assistance.
           </p>
           <Link
             to="/about"

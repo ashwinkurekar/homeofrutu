@@ -1,25 +1,64 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
+function createConfiguredClient(url: string, anonKey: string): SupabaseClient {
+  return createClient(url, anonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+    },
+  });
+}
 
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey);
+const buildUrl = import.meta.env.VITE_SUPABASE_URL?.trim() ?? '';
+const buildAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
+
+export let isSupabaseConfigured = Boolean(buildUrl && buildAnonKey);
 
 /**
  * Reusable browser-safe Supabase client.
- * Uses only the public Project URL and Publishable/Anon key via Vite env vars.
- * Returns null until VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are configured
- * so the existing storefront continues running without runtime errors.
+ * Uses only the public Project URL and Publishable/Anon key via Vite env vars
+ * or the runtime /api/public-config endpoint when build-time env vars are absent.
  */
-export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(supabaseUrl, supabaseAnonKey, {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: true,
-      },
-    })
+export let supabase: SupabaseClient | null = isSupabaseConfigured
+  ? createConfiguredClient(buildUrl, buildAnonKey)
   : null;
+
+let pendingInit: Promise<SupabaseClient | null> | null = null;
+
+/**
+ * Lazily initializes the Supabase client from /api/public-config when
+ * build-time VITE_SUPABASE_* variables were not embedded in the bundle.
+ */
+export async function ensureSupabaseClient(): Promise<SupabaseClient | null> {
+  if (supabase) return supabase;
+
+  if (!pendingInit) {
+    pendingInit = (async () => {
+      try {
+        const res = await fetch('/api/public-config', { cache: 'no-store' });
+        if (!res.ok) return null;
+        const data = (await res.json()) as {
+          VITE_SUPABASE_URL?: string;
+          VITE_SUPABASE_ANON_KEY?: string;
+        };
+        const runtimeUrl = data?.VITE_SUPABASE_URL?.trim() ?? '';
+        const runtimeAnonKey = data?.VITE_SUPABASE_ANON_KEY?.trim() ?? '';
+        if (!runtimeUrl || !runtimeAnonKey) return null;
+
+        supabase = createConfiguredClient(runtimeUrl, runtimeAnonKey);
+        isSupabaseConfigured = true;
+        return supabase;
+      } catch {
+        return null;
+      } finally {
+        pendingInit = null;
+      }
+    })();
+  }
+
+  return pendingInit;
+}
 
 /**
  * Helper for future database/auth modules that require an active client instance.

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
 import { ProductCard } from '@/src/components/ProductCard';
-import { formatINR } from '@/src/config/siteConfig';
+import { formatINR, siteConfig } from '@/src/config/siteConfig';
 import { useCatalog } from '@/src/context/AdminDemoContext';
 import { CATEGORY_METADATA } from '@/src/data/products';
 import { CategorySlug } from '@/src/types/store';
@@ -338,7 +338,7 @@ export function CatalogExplorer({
       <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
           <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
-            HOME OF RUTU · Collection
+            {siteConfig.brandName} · Collection
           </p>
           <h1 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-2 text-balance">
             {title}

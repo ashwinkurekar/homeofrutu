@@ -362,7 +362,7 @@ export function MyAccountPage() {
             </p>
           </div>
           <a
-            href={buildSupportWhatsAppUrl('Hello HOME OF RUTU, I would like to check on my WhatsApp order status.')}
+            href={buildSupportWhatsAppUrl('Hello HOUSE OF RUTU, I would like to check on my WhatsApp order status.')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0"

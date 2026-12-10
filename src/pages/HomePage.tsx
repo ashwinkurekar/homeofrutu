@@ -21,7 +21,7 @@ const SAMPLE_TESTIMONIALS = [
   },
   {
     quote:
-      'Finally found a floral cotton kurti with proper pocket depth and breathable 60s cambric fabric. Fits true to the HOME OF RUTU size guide.',
+      'Finally found a floral cotton kurti with proper pocket depth and breathable 60s cambric fabric. Fits true to the HOUSE OF RUTU size guide.',
     author: 'Nandini Rao',
     location: 'Bengaluru · Verified Sample Review',
     purchased: 'Floral Printed Cotton Kurti',
@@ -79,7 +79,7 @@ export function HomePage() {
             {siteConfig.brandName} · {siteConfig.tagline}
           </p>
           <h1 className="font-editorial text-4xl sm:text-6xl lg:text-[64px] font-medium leading-[1.05] mt-3 max-w-2xl text-balance">
-            HOME OF RUTU — Quiet Form, Everyday Grace
+            HOUSE OF RUTU — Quiet Form, Everyday Grace
           </h1>
           <p className="text-sm sm:text-base text-white/85 mt-4 max-w-xl leading-relaxed">
             Your Style, Your Story. Thoughtfully tailored kurtis, stonewashed linen co-ord sets, and fluid dresses crafted in natural breathable textiles.
@@ -211,7 +211,7 @@ export function HomePage() {
           <div className="lg:col-span-6 min-h-[340px] lg:min-h-[460px] overflow-hidden">
             <img
               src={CATEGORY_IMAGES['co-ord-sets']}
-              alt="The Stonewashed Linen Edit — HOME OF RUTU"
+              alt="The Stonewashed Linen Edit — HOUSE OF RUTU"
               referrerPolicy="no-referrer"
               className="w-full h-full object-cover object-top"
             />

@@ -4,11 +4,11 @@
  * shipping thresholds, and studio address in this single file.
  */
 export const siteConfig = {
-  brandName: 'HOME OF RUTU',
+  brandName: 'HOUSE OF RUTU',
   brandShortName: 'HR',
   tagline: 'Your Style, Your Story.',
   description:
-    'HOME OF RUTU is a contemporary minimalist fashion house crafting breathable kurtis, tailored dresses, linen co-ord sets, and everyday essentials.',
+    'HOUSE OF RUTU is a contemporary minimalist fashion house crafting breathable kurtis, tailored dresses, linen co-ord sets, and everyday essentials.',
   currency: {
     code: 'INR',
     symbol: '₹',
@@ -20,11 +20,11 @@ export const siteConfig = {
     displayNumber: '+91 8408948399',
     baseUrl: 'https://wa.me/918408948399',
     defaultGreeting:
-      'Hello HOME OF RUTU team, I would like assistance with sizing, availability, or placing an order.',
+      'Hello HOUSE OF RUTU team, I would like assistance with sizing, availability, or placing an order.',
   },
   contact: {
-    supportEmail: 'support@homeofrutu.example',
-    pressEmail: 'atelier@homeofrutu.example',
+    supportEmail: 'support@houseofrutu.example',
+    pressEmail: 'atelier@houseofrutu.example',
     phoneDisplay: '+91 8408948399',
     businessHours: 'Monday to Saturday, 10:30 AM – 6:30 PM IST',
     responseWindow: 'Replies within 24–48 business hours',
@@ -38,9 +38,9 @@ export const siteConfig = {
     estimatedDeliveryDays: '4–7 business days across India',
   },
   social: {
-    instagramLabel: '@homeofrutu',
+    instagramLabel: '@houseofrutu',
   },
-  copyrightText: '© 2026 HOME OF RUTU. All Rights Reserved.',
+  copyrightText: '© 2026 HOUSE OF RUTU. All Rights Reserved.',
   legalNotice:
     'Sample storefront policy text — the store owner must review and finalize all legal, shipping, and privacy details prior to commercial launch.',
 } as const;

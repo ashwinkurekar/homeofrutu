@@ -379,7 +379,7 @@ function GarmentPlateSVG({
           letterSpacing="2.2"
           fontFamily="Plus Jakarta Sans, sans-serif"
         >
-          HOME OF RUTU ATELIER PLATE
+          HOUSE OF RUTU ATELIER PLATE
         </text>
       </svg>
     </div>

@@ -15,17 +15,17 @@ export const siteConfig = {
   },
   whatsapp: {
     countryCode: '91',
-    numberLocal: '8408948399',
-    numberInternational: '918408948399',
-    displayNumber: '+91 8408948399',
-    baseUrl: 'https://wa.me/918408948399',
+    numberLocal: '7028532178',
+    numberInternational: '917028532178',
+    displayNumber: '+91 7028532178',
+    baseUrl: 'https://wa.me/917028532178',
     defaultGreeting:
       'Hello HOUSE OF RUTU team, I would like assistance with sizing, availability, or placing an order.',
   },
   contact: {
     supportEmail: 'support@houseofrutu.example',
     pressEmail: 'atelier@houseofrutu.example',
-    phoneDisplay: '+91 8408948399',
+    phoneDisplay: '+91 7028532178',
     businessHours: 'Monday to Saturday, 10:30 AM – 6:30 PM IST',
     responseWindow: 'Replies within 24–48 business hours',
     studioAddressLine1: 'Atelier 14, Kala Ghoda Lane (Sample Address — Update Before Launch)',

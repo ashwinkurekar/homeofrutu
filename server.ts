@@ -216,13 +216,35 @@ async function startServer() {
 
   app.use(express.json());
 
+function getPublicClientConfig() {
+  return {
+    VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL?.trim() ?? '',
+    VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '',
+  };
+}
+
+function serializePublicConfigScript(): string {
+  const safeJson = JSON.stringify(getPublicClientConfig())
+    .replace(/</g, '\\u003c')
+    .replace(/>/g, '\\u003e')
+    .replace(/&/g, '\\u0026')
+    .replace(/\u2028/g, '\\u2028')
+    .replace(/\u2029/g, '\\u2029');
+  return `<script>window.__PUBLIC_CONFIG__=${safeJson};</script>`;
+}
+
+function injectPublicConfigIntoHtml(html: string): string {
+  const scriptTag = serializePublicConfigScript();
+  if (html.includes('</head>')) {
+    return html.replace('</head>', `${scriptTag}</head>`);
+  }
+  return `${scriptTag}${html}`;
+}
+
   // Safe public client configuration endpoint (returns browser-safe Supabase URL & anon/publishable key only)
   app.get('/api/public-config', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    return res.json({
-      VITE_SUPABASE_URL: process.env.VITE_SUPABASE_URL?.trim() ?? '',
-      VITE_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY?.trim() ?? '',
-    });
+    return res.json(getPublicClientConfig());
   });
 
   // Safe configuration check endpoint (returns booleans only, never exposes secrets)
@@ -518,16 +540,48 @@ async function startServer() {
     const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
-      appType: 'spa',
+      appType: 'custom',
     });
     app.use(vite.middlewares);
+
+    app.use('*', async (req, res, next) => {
+      if (
+        req.method !== 'GET' ||
+        req.originalUrl.startsWith('/api/') ||
+        (path.extname(req.path) && !req.path.endsWith('.html'))
+      ) {
+        return next();
+      }
+      try {
+        const indexPath = path.resolve(__dirname, 'index.html');
+        const template = fs.readFileSync(indexPath, 'utf8');
+        const transformed = await vite.transformIndexHtml(req.originalUrl, template);
+        const html = injectPublicConfigIntoHtml(transformed);
+        res.status(200).set({
+          'Content-Type': 'text/html',
+          'Cache-Control': 'no-store',
+        });
+        return res.send(html);
+      } catch (err) {
+        if (err instanceof Error) {
+          vite.ssrFixStacktrace(err);
+        }
+        return next(err);
+      }
+    });
   } else {
     const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(express.static(distDir, { index: false }));
     app.get('*', (_req, res) => {
       const indexPath = path.join(distDir, 'index.html');
       if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
+        const template = fs.readFileSync(indexPath, 'utf8');
+        const html = injectPublicConfigIntoHtml(template);
+        res.status(200).set({
+          'Content-Type': 'text/html',
+          'Cache-Control': 'no-store',
+        });
+        res.send(html);
       } else {
         res.status(404).send('Build output not found.');
       }

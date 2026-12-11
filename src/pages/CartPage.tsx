@@ -55,9 +55,9 @@ export function CartPage() {
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
         {items.length === 0 ? (
-          <div className="max-w-lg mx-auto py-16 px-8 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
+          <div className="max-w-lg mx-auto py-14 sm:py-16 px-6 sm:px-8 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
             <div className="w-16 h-16 bg-white border border-[#E6E0D8] mx-auto flex items-center justify-center mb-5">
               <ShoppingBag className="w-6 h-6 text-[#6E6259]" />
             </div>
@@ -69,16 +69,16 @@ export function CartPage() {
             </p>
             <Link
               to="/shop"
-              className="mt-7 inline-flex items-center gap-2 px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+              className="mt-7 inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
             >
               <span>Continue Shopping</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
             {/* Left: Cart Items */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8 space-y-6 min-w-0">
               <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
                 <p className="text-sm font-medium text-[#141210]">
                   Cart Items ({itemCount})
@@ -86,7 +86,7 @@ export function CartPage() {
                 <button
                   type="button"
                   onClick={clearCart}
-                  className="text-xs text-[#6E6259] hover:text-[#141210] underline underline-offset-4"
+                  className="text-xs text-[#6E6259] hover:text-[#141210] underline underline-offset-4 py-1"
                 >
                   Clear Cart
                 </button>
@@ -99,10 +99,10 @@ export function CartPage() {
                   const availableColors = catalogProduct?.colors ?? [item.selectedColor];
 
                   return (
-                    <div key={item.cartItemId} className="py-6 flex flex-col sm:flex-row gap-5">
+                    <div key={item.cartItemId} className="py-5 sm:py-6 flex gap-3.5 sm:gap-5">
                       <Link
                         to={`/product/${item.slug}`}
-                        className="w-28 aspect-[3/4] shrink-0 bg-[#F5F1EB] overflow-hidden"
+                        className="w-20 min-[400px]:w-24 sm:w-28 aspect-[3/4] shrink-0 bg-[#F5F1EB] overflow-hidden self-start"
                       >
                         <ProductVisual
                           name={item.name}
@@ -113,15 +113,15 @@ export function CartPage() {
                         />
                       </Link>
 
-                      <div className="flex-1 flex flex-col justify-between gap-4">
-                        <div className="flex items-start justify-between gap-4">
-                          <div>
-                            <p className="text-[11px] uppercase tracking-[0.14em] text-[#6E6259]">
+                      <div className="flex-1 min-w-0 flex flex-col justify-between gap-3 sm:gap-4">
+                        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+                          <div className="min-w-0">
+                            <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#6E6259] truncate">
                               {item.categoryLabel} · {item.sku}
                             </p>
                             <Link
                               to={`/product/${item.slug}`}
-                              className="text-base font-medium text-[#141210] hover:underline mt-0.5 block"
+                              className="text-sm sm:text-base font-medium text-[#141210] hover:underline mt-0.5 block leading-snug"
                             >
                               {item.name}
                             </Link>
@@ -130,15 +130,15 @@ export function CartPage() {
                             </p>
                           </div>
 
-                          <div className="text-right">
-                            <p className="text-base font-semibold tabular-nums text-[#141210]">
+                          <div className="sm:text-right shrink-0">
+                            <p className="text-sm sm:text-base font-semibold tabular-nums text-[#141210]">
                               {formatINR(item.price * item.quantity)}
                             </p>
                             <button
                               type="button"
                               onClick={() => removeFromCart(item.cartItemId)}
                               aria-label={`Remove ${item.name} from cart`}
-                              className="mt-1.5 inline-flex items-center gap-1 text-xs text-[#8E837A] hover:text-[#141210]"
+                              className="mt-1 inline-flex items-center gap-1 text-xs text-[#8E837A] hover:text-[#141210] py-1"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
                               <span>Remove</span>
@@ -147,8 +147,8 @@ export function CartPage() {
                         </div>
 
                         {/* Inline Size, Colour & Quantity Controls */}
-                        <div className="flex flex-wrap items-center gap-4 pt-2">
-                          <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5 sm:gap-4 pt-1 sm:pt-2">
+                          <div className="flex items-center gap-1.5 sm:gap-2">
                             <label className="text-xs text-[#6E6259]">Size</label>
                             <select
                               value={item.selectedSize}
@@ -159,7 +159,7 @@ export function CartPage() {
                                   item.selectedColor
                                 )
                               }
-                              className="px-2.5 py-1.5 border border-[#E6E0D8] text-xs bg-white text-[#141210]"
+                              className="px-2 sm:px-2.5 py-1.5 min-h-[36px] border border-[#E6E0D8] text-xs bg-white text-[#141210]"
                             >
                               {availableSizes.map((sz) => (
                                 <option key={sz} value={sz}>
@@ -169,7 +169,7 @@ export function CartPage() {
                             </select>
                           </div>
 
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
                             <label className="text-xs text-[#6E6259]">Colour</label>
                             <select
                               value={item.selectedColor.name}
@@ -179,7 +179,7 @@ export function CartPage() {
                                   item.selectedColor;
                                 updateVariant(item.cartItemId, item.selectedSize, chosen);
                               }}
-                              className="px-2.5 py-1.5 border border-[#E6E0D8] text-xs bg-white text-[#141210]"
+                              className="px-2 sm:px-2.5 py-1.5 min-h-[36px] max-w-[140px] sm:max-w-none border border-[#E6E0D8] text-xs bg-white text-[#141210]"
                             >
                               {availableColors.map((col) => (
                                 <option key={col.name} value={col.name}>
@@ -196,9 +196,9 @@ export function CartPage() {
                                 updateQuantity(item.cartItemId, item.quantity - 1)
                               }
                               aria-label="Decrease quantity"
-                              className="w-8 h-8 flex items-center justify-center hover:bg-[#FAF8F5]"
+                              className="w-9 h-9 flex items-center justify-center hover:bg-[#FAF8F5]"
                             >
-                              <Minus className="w-3 h-3" />
+                              <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span className="w-9 text-center text-xs font-medium tabular-nums">
                               {item.quantity}
@@ -209,9 +209,9 @@ export function CartPage() {
                                 updateQuantity(item.cartItemId, item.quantity + 1)
                               }
                               aria-label="Increase quantity"
-                              className="w-8 h-8 flex items-center justify-center hover:bg-[#FAF8F5]"
+                              className="w-9 h-9 flex items-center justify-center hover:bg-[#FAF8F5]"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         </div>
@@ -233,7 +233,7 @@ export function CartPage() {
             </div>
 
             {/* Right: Order Summary & Website Checkout CTA */}
-            <div className="lg:col-span-4 bg-[#FAF8F5] border border-[#E6E0D8] p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
+            <div className="lg:col-span-4 bg-[#FAF8F5] border border-[#E6E0D8] p-5 sm:p-8 space-y-6 lg:sticky lg:top-24 min-w-0">
               <div>
                 <h2 className="font-editorial text-2xl font-medium text-[#141210]">
                   Order Summary
@@ -269,15 +269,15 @@ export function CartPage() {
               <div className="space-y-3">
                 <Link
                   to="/checkout"
-                  className="w-full py-4 px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors inline-flex items-center justify-center gap-2"
+                  className="w-full min-h-[48px] py-3.5 sm:py-4 px-5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors inline-flex items-center justify-center gap-2 text-center"
                 >
-                  <Lock className="w-3.5 h-3.5" />
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
                   <span>Proceed to Checkout</span>
                 </Link>
 
                 <Link
                   to="/shop"
-                  className="w-full py-3 px-6 bg-white border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium text-center block transition-colors"
+                  className="w-full min-h-[42px] py-3 px-5 bg-white border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium flex items-center justify-center transition-colors"
                 >
                   Continue Shopping
                 </Link>
@@ -293,7 +293,7 @@ export function CartPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-[#231917] font-medium underline underline-offset-4"
                 >
-                  <MessageCircle className="w-3.5 h-3.5" />
+                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>Ask Customer Support on WhatsApp</span>
                 </a>
               </div>

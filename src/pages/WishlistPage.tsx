@@ -43,9 +43,9 @@ export function WishlistPage() {
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         {savedProducts.length === 0 ? (
-          <div className="max-w-lg mx-auto py-16 px-8 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
+          <div className="max-w-lg mx-auto py-14 sm:py-16 px-6 sm:px-8 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
             <div className="w-16 h-16 bg-white border border-[#E6E0D8] mx-auto flex items-center justify-center mb-5">
               <Heart className="w-6 h-6 text-[#6E6259]" />
             </div>
@@ -64,11 +64,11 @@ export function WishlistPage() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 sm:gap-6 lg:gap-8">
             {savedProducts.map((product) => (
               <div
                 key={product.id}
-                className="flex flex-col border border-[#E6E0D8] bg-white"
+                className="flex flex-col border border-[#E6E0D8] bg-white min-w-0"
               >
                 <Link
                   to={`/product/${product.slug}`}
@@ -84,23 +84,23 @@ export function WishlistPage() {
                   />
                 </Link>
 
-                <div className="p-4 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <p className="text-[11px] uppercase tracking-[0.12em] text-[#6E6259]">
+                <div className="p-3 sm:p-4 flex-1 flex flex-col justify-between gap-3 sm:gap-4 min-w-0">
+                  <div className="min-w-0">
+                    <p className="text-[10px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.12em] text-[#6E6259] truncate">
                       {product.categoryLabel}
                     </p>
                     <Link
                       to={`/product/${product.slug}`}
-                      className="text-sm font-medium text-[#141210] hover:underline mt-0.5 block"
+                      className="text-[13px] sm:text-sm font-medium text-[#141210] hover:underline mt-0.5 block line-clamp-2 sm:line-clamp-1 leading-snug"
                     >
                       {product.name}
                     </Link>
-                    <p className="text-sm font-semibold tabular-nums text-[#141210] mt-1">
+                    <p className="text-[13px] sm:text-sm font-semibold tabular-nums text-[#141210] mt-1">
                       {formatINR(product.price)}
                     </p>
                   </div>
 
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5 sm:gap-2">
                     <button
                       type="button"
                       onClick={() =>
@@ -111,16 +111,17 @@ export function WishlistPage() {
                           1
                         )
                       }
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 bg-[#231917] text-white text-xs font-medium hover:bg-[#3A2B27] transition-colors"
+                      className="flex-1 min-h-[40px] inline-flex items-center justify-center gap-1.5 py-2 px-2 sm:px-3 bg-[#231917] text-white text-[11px] sm:text-xs font-medium hover:bg-[#3A2B27] transition-colors whitespace-nowrap"
                     >
-                      <ShoppingBag className="w-3.5 h-3.5" />
-                      <span>Add to Cart</span>
+                      <ShoppingBag className="w-3.5 h-3.5 shrink-0" />
+                      <span className="sm:hidden">Add</span>
+                      <span className="hidden sm:inline">Add to Cart</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => removeFromWishlist(product.id)}
                       aria-label={`Remove ${product.name} from wishlist`}
-                      className="p-2.5 border border-[#E6E0D8] text-[#5C4D44] hover:text-[#141210] hover:border-[#231917]"
+                      className="min-w-[40px] min-h-[40px] flex items-center justify-center border border-[#E6E0D8] text-[#5C4D44] hover:text-[#141210] hover:border-[#231917] shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>

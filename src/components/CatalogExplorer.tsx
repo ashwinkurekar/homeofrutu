@@ -349,20 +349,20 @@ export function CatalogExplorer({
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
         {/* Toolbar: Product Count + Mobile Filter Button + Sort */}
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-[#E6E0D8]">
-          <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 pb-5 sm:pb-6 border-b border-[#E6E0D8]">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <button
               type="button"
               onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center gap-2 px-4 py-2 border border-[#E6E0D8] text-xs font-medium text-[#141210]"
+              className="lg:hidden inline-flex items-center gap-2 px-4 py-2 min-h-[40px] border border-[#E6E0D8] text-xs font-medium text-[#141210]"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Filters</span>
             </button>
 
-            <p className="text-sm text-[#5C4D44] tabular-nums">
+            <p className="text-xs sm:text-sm text-[#5C4D44] tabular-nums">
               Showing <strong className="text-[#141210]">{filteredProducts.length}</strong>{' '}
               {filteredProducts.length === 1 ? 'product' : 'products'}
             </p>
@@ -378,7 +378,7 @@ export function CatalogExplorer({
             )}
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
             <label htmlFor="catalog-sort" className="text-xs text-[#6E6259] whitespace-nowrap">
               Sort by
             </label>
@@ -386,7 +386,7 @@ export function CatalogExplorer({
               id="catalog-sort"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="px-3 py-2 bg-white border border-[#E6E0D8] focus:border-[#231917] text-xs sm:text-sm text-[#141210] focus:outline-none"
+              className="flex-1 sm:flex-none px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] focus:border-[#231917] text-xs sm:text-sm text-[#141210] focus:outline-none"
             >
               <option value="newest">Newest Arrivals</option>
               <option value="popular">Popularity</option>
@@ -397,14 +397,14 @@ export function CatalogExplorer({
         </div>
 
         {/* Main Sidebar + Grid */}
-        <div className="pt-8 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-10">
+        <div className="pt-7 sm:pt-8 grid grid-cols-1 lg:grid-cols-[260px_1fr] gap-10">
           <aside className="hidden lg:block">
             <FilterControls />
           </aside>
 
-          <div>
+          <div className="min-w-0">
             {filteredProducts.length === 0 ? (
-              <div className="py-16 px-6 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
+              <div className="py-14 sm:py-16 px-6 bg-[#FAF8F5] border border-[#E6E0D8] text-center">
                 <p className="font-editorial text-2xl text-[#141210]">
                   No silhouettes matched your selection
                 </p>
@@ -421,7 +421,7 @@ export function CatalogExplorer({
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-x-6 gap-y-10">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-x-3.5 gap-y-7 sm:gap-x-6 sm:gap-y-10">
                 {filteredProducts.map((product) => (
                   <ProductCard key={product.id} product={product} />
                 ))}
@@ -439,7 +439,7 @@ export function CatalogExplorer({
             onClick={() => setMobileFiltersOpen(false)}
             aria-hidden="true"
           />
-          <aside className="relative w-full max-w-[320px] bg-white h-full overflow-y-auto p-6 z-10 shadow-2xl">
+          <aside className="relative w-[88vw] max-w-[320px] bg-white h-full overflow-y-auto p-5 sm:p-6 z-10 shadow-2xl">
             <div className="flex items-center justify-between pb-4 mb-6 border-b border-[#E6E0D8]">
               <span className="text-sm font-semibold uppercase tracking-[0.14em] text-[#231917]">
                 Filter Products
@@ -448,7 +448,7 @@ export function CatalogExplorer({
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
                 aria-label="Close filters"
-                className="p-1.5 text-[#5C4D44]"
+                className="w-10 h-10 flex items-center justify-center text-[#5C4D44] -mr-1"
               >
                 <X className="w-5 h-5" />
               </button>

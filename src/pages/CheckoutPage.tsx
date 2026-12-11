@@ -339,13 +339,13 @@ export function CheckoutPage() {
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-start">
         {/* Left: Customer Auth + Delivery Address */}
-        <div className="lg:col-span-7 space-y-8">
+        <div className="lg:col-span-7 space-y-6 sm:space-y-8 min-w-0">
           {gatewayStatus && !gatewayStatus.ready && (
             <div className="p-4 bg-[#FAF8F5] border border-[#8C5A3C] text-xs text-[#3B302B] flex items-start gap-3">
               <AlertCircle className="w-4 h-4 text-[#8C5A3C] shrink-0 mt-0.5" />
-              <div className="space-y-1">
+              <div className="space-y-1 min-w-0">
                 <p className="font-semibold text-[#141210]">
                   Payment Gateway &amp; Server Verification Pending Setup
                 </p>
@@ -357,23 +357,23 @@ export function CheckoutPage() {
           )}
 
           {!authLoading && !user ? (
-            <div className="p-8 bg-[#FAF8F5] border border-[#E6E0D8] space-y-4">
+            <div className="p-5 sm:p-8 bg-[#FAF8F5] border border-[#E6E0D8] space-y-4">
               <h2 className="font-editorial text-2xl font-medium text-[#141210]">
                 Sign In to Continue Checkout
               </h2>
               <p className="text-sm text-[#5C4D44]">
                 Every customer places orders through an authenticated {siteConfig.brandName} account so your delivery addresses, payment receipts, and tracking history remain private and accessible.
               </p>
-              <div className="flex flex-wrap gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row flex-wrap gap-3 pt-2">
                 <Link
                   to="/login?redirect=/checkout"
-                  className="px-6 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+                  className="px-6 py-3.5 min-h-[44px] inline-flex items-center justify-center bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
                 >
                   Sign In with Email
                 </Link>
                 <Link
                   to="/register?redirect=/checkout"
-                  className="px-6 py-3.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] bg-white"
+                  className="px-6 py-3.5 min-h-[44px] inline-flex items-center justify-center border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] bg-white"
                 >
                   Create New Account
                 </Link>
@@ -381,16 +381,16 @@ export function CheckoutPage() {
             </div>
           ) : (
             <form id="checkout-form" onSubmit={handlePayNow} noValidate className="space-y-7">
-              <div className="p-5 bg-[#FAF8F5] border border-[#E6E0D8] flex items-center justify-between">
-                <div>
+              <div className="p-4 sm:p-5 bg-[#FAF8F5] border border-[#E6E0D8] flex items-center justify-between gap-3">
+                <div className="min-w-0">
                   <p className="text-xs uppercase tracking-[0.14em] text-[#6E6259]">
                     Signed-In Customer
                   </p>
-                  <p className="text-sm font-medium text-[#141210] mt-0.5">
+                  <p className="text-sm font-medium text-[#141210] mt-0.5 break-all sm:break-normal">
                     {profile?.fullName || 'Customer'} · {user?.email}
                   </p>
                 </div>
-                <CheckCircle2 className="w-5 h-5 text-[#3C6E47]" />
+                <CheckCircle2 className="w-5 h-5 text-[#3C6E47] shrink-0" />
               </div>
 
               <div className="space-y-4">
@@ -459,7 +459,7 @@ export function CheckoutPage() {
                 )}
 
                 {selectedAddressId === 'new' && (
-                  <div className="p-6 border border-[#E6E0D8] space-y-4">
+                  <div className="p-4 sm:p-6 border border-[#E6E0D8] space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="block text-xs font-medium text-[#231917] mb-1">
@@ -469,7 +469,7 @@ export function CheckoutPage() {
                           type="text"
                           value={recipientName}
                           onChange={(e) => setRecipientName(e.target.value)}
-                          className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+                          className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
                         />
                         {formErrors.recipientName && (
                           <p className="text-xs text-[#7D2E18] mt-1">
@@ -588,7 +588,7 @@ export function CheckoutPage() {
         </div>
 
         {/* Right: Order Summary + Razorpay Online Payment */}
-        <div className="lg:col-span-5 bg-[#FAF8F5] border border-[#E6E0D8] p-6 sm:p-8 space-y-6 lg:sticky lg:top-24">
+        <div className="lg:col-span-5 bg-[#FAF8F5] border border-[#E6E0D8] p-5 sm:p-8 space-y-6 lg:sticky lg:top-24 min-w-0">
           <h2 className="font-editorial text-2xl font-medium text-[#141210]">
             2. Order Summary &amp; Payment
           </h2>
@@ -611,7 +611,7 @@ export function CheckoutPage() {
                     {item.selectedSize} · {item.selectedColor.name} · Qty {item.quantity}
                   </p>
                 </div>
-                <p className="text-sm font-semibold tabular-nums text-[#141210]">
+                <p className="text-sm font-semibold tabular-nums text-[#141210] shrink-0">
                   {formatINR(item.price * item.quantity)}
                 </p>
               </div>
@@ -651,10 +651,10 @@ export function CheckoutPage() {
               type="submit"
               form="checkout-form"
               disabled={submitting}
-              className="w-full py-4 px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2.5"
+              className="w-full min-h-[48px] py-3.5 sm:py-4 px-4 sm:px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#3A2B27] disabled:opacity-60 transition-colors inline-flex items-center justify-center gap-2 text-center"
             >
-              <CreditCard className="w-4 h-4" />
-              <span>
+              <CreditCard className="w-4 h-4 shrink-0" />
+              <span className="leading-snug">
                 {submitting
                   ? 'Preparing Secure Payment...'
                   : `Pay ${formatINR(estimatedTotal)} via Razorpay`}

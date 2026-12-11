@@ -1,5 +1,6 @@
-import { supabase } from '@/src/lib/supabaseClient';
+import { ensureSupabaseClient } from '@/src/lib/supabaseClient';
 import {
+  AdminCategoryRecord,
   AdminCustomerRecord,
   AdminOrderRecord,
   CategorySlug,
@@ -31,29 +32,81 @@ const CATEGORY_LABEL_MAP: Record<CategorySlug, string> = {
   accessories: 'Accessories',
 };
 
+function clampDiscountPercent(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  return Math.min(95, Math.max(0, Math.round(value)));
+}
+
+function computeDiscountPercent(
+  price: number,
+  originalPrice?: number,
+  explicitDiscount?: number
+): number {
+  if (originalPrice && originalPrice > price && originalPrice > 0) {
+    return clampDiscountPercent(((originalPrice - price) / originalPrice) * 100);
+  }
+  if (typeof explicitDiscount === 'number' && Number.isFinite(explicitDiscount)) {
+    return clampDiscountPercent(explicitDiscount);
+  }
+  return 0;
+}
+
+function normalizeImageUrls(
+  primaryImage?: string | null,
+  rawImageUrls?: unknown
+): { primaryImage?: string; imageUrls: string[] } {
+  const fromArray = Array.isArray(rawImageUrls)
+    ? rawImageUrls.map((u) => String(u ?? '').trim()).filter(Boolean)
+    : [];
+  const cleanPrimary = primaryImage ? String(primaryImage).trim() : '';
+
+  const merged: string[] = [];
+  if (cleanPrimary) merged.push(cleanPrimary);
+  for (const url of fromArray) {
+    if (!merged.includes(url)) merged.push(url);
+  }
+
+  return {
+    primaryImage: merged[0] || undefined,
+    imageUrls: merged,
+  };
+}
+
 function mapProductRow(row: Record<string, unknown>): Product {
   const catRel = row.categories as { slug?: string; name?: string } | null;
   const rawSlug = String(catRel?.slug || row.category_slug || 'kurtis') as CategorySlug;
   const category: CategorySlug = CATEGORY_LABEL_MAP[rawSlug] ? rawSlug : 'kurtis';
-  const stockCount = Number(row.stock_count ?? 0);
+  const stockCount = Math.max(0, Number(row.stock_count ?? 0));
   const stockStatus: StockStatus =
     (row.stock_status as StockStatus) ||
     (stockCount === 0 ? 'Out of Stock' : stockCount <= 8 ? 'Low Stock' : 'In Stock');
   const price = Number(row.price ?? 0);
   const originalPrice = row.original_price ? Number(row.original_price) : undefined;
-  const discountPercent =
-    originalPrice && originalPrice > price
-      ? Math.round(((originalPrice - price) / originalPrice) * 100)
-      : row.discount_percent
-        ? Number(row.discount_percent)
-        : undefined;
+  const normalizedOriginal =
+    originalPrice && originalPrice > price ? originalPrice : undefined;
+  const computedDiscount = computeDiscountPercent(
+    price,
+    normalizedOriginal,
+    row.discount_percent !== null && row.discount_percent !== undefined
+      ? Number(row.discount_percent)
+      : undefined
+  );
 
-  const rawColors = Array.isArray(row.colors)
+  const rawColors = Array.isArray(row.colors) && row.colors.length > 0
     ? (row.colors as ProductColorOption[])
     : [{ name: 'Warm Ivory', hex: '#EAE3D2' }];
-  const rawSizes = Array.isArray(row.sizes)
+  const rawSizes = Array.isArray(row.sizes) && row.sizes.length > 0
     ? (row.sizes as string[])
     : ['XS', 'S', 'M', 'L', 'XL'];
+
+  const { primaryImage, imageUrls } = normalizeImageUrls(
+    row.primary_image ? String(row.primary_image) : undefined,
+    row.image_urls
+  );
+
+  const rawFocal = row.image_focal_position
+    ? String(row.image_focal_position).trim()
+    : '';
 
   return {
     id: String(row.id),
@@ -64,8 +117,8 @@ function mapProductRow(row: Record<string, unknown>): Product {
     categoryId: row.category_id ? String(row.category_id) : undefined,
     categoryLabel: String(catRel?.name || CATEGORY_LABEL_MAP[category]),
     price,
-    originalPrice: originalPrice && originalPrice > price ? originalPrice : undefined,
-    discountPercent,
+    originalPrice: normalizedOriginal,
+    discountPercent: computedDiscount > 0 ? computedDiscount : undefined,
     description: String(row.description ?? ''),
     fabric: String(row.fabric ?? '100% Natural Breathable Weave'),
     careInstructions: String(
@@ -75,17 +128,20 @@ function mapProductRow(row: Record<string, unknown>): Product {
     colors: rawColors,
     stockStatus,
     stockCount,
-    rating: Number(row.rating ?? 4.8),
-    reviewCount: Number(row.review_count ?? 0),
+    rating: Math.min(5, Math.max(0, Number(row.rating ?? 4.8))),
+    reviewCount: Math.max(0, Number(row.review_count ?? 0)),
     isNewArrival: Boolean(row.is_new_arrival),
     isBestSeller: Boolean(row.is_best_seller),
     isTrending: Boolean(row.is_trending),
-    popularityScore: Number(row.popularity_score ?? 80),
+    isActive: row.is_active === undefined ? true : Boolean(row.is_active),
+    popularityScore: Number(row.popularity_score ?? 50),
     createdAt: String(row.created_at ?? new Date().toISOString().slice(0, 10)).slice(
       0,
       10
     ),
-    primaryImage: row.primary_image ? String(row.primary_image) : undefined,
+    primaryImage,
+    imageUrls,
+    imageFocalPosition: rawFocal || 'object-center',
     silhouette:
       (row.silhouette as Product['silhouette']) ||
       (category === 'dresses'
@@ -100,17 +156,25 @@ function mapProductRow(row: Record<string, unknown>): Product {
                 ? 'accessory-scarf'
                 : 'kurti-straight'),
     patternType: (row.pattern_type as Product['patternType']) || 'solid',
-    accentHex: row.accent_hex ? String(row.accent_hex) : rawColors[0]?.hex || '#EAE3D2',
+    accentHex: row.accent_hex ? String(row.accent_hex) : rawColors[0]?.hex || '#8C5A3C',
   };
 }
 
 export async function fetchStorefrontProducts(): Promise<{
   products: Product[];
   tablesReady: boolean;
+  error?: string;
 }> {
-  if (!supabase) return { products: [], tablesReady: false };
+  const client = await ensureSupabaseClient();
+  if (!client) {
+    return {
+      products: [],
+      tablesReady: false,
+      error: 'Supabase is not configured.',
+    };
+  }
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('products')
     .select(
       `
@@ -122,10 +186,13 @@ export async function fetchStorefrontProducts(): Promise<{
     .order('created_at', { ascending: false });
 
   if (error) {
-    if (isMissingRelationError(error)) {
-      return { products: [], tablesReady: false };
-    }
-    return { products: [], tablesReady: false };
+    return {
+      products: [],
+      tablesReady: false,
+      error: isMissingRelationError(error)
+        ? 'Supabase products table has not been created yet.'
+        : error.message,
+    };
   }
 
   return {
@@ -134,50 +201,186 @@ export async function fetchStorefrontProducts(): Promise<{
   };
 }
 
+export async function fetchAdminProducts(): Promise<{
+  products: Product[];
+  tablesReady: boolean;
+  error?: string;
+}> {
+  const client = await ensureSupabaseClient();
+  if (!client) {
+    return {
+      products: [],
+      tablesReady: false,
+      error: 'Supabase is not configured.',
+    };
+  }
+
+  const { data, error } = await client
+    .from('products')
+    .select(
+      `
+      *,
+      categories (slug, name)
+    `
+    )
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    return {
+      products: [],
+      tablesReady: false,
+      error: isMissingRelationError(error)
+        ? 'Supabase products table has not been created yet.'
+        : error.message,
+    };
+  }
+
+  return {
+    tablesReady: true,
+    products: (data ?? []).map((row) => mapProductRow(row as Record<string, unknown>)),
+  };
+}
+
+export async function fetchStorefrontCategories(): Promise<{
+  categories: AdminCategoryRecord[];
+  tablesReady: boolean;
+  error?: string;
+}> {
+  const client = await ensureSupabaseClient();
+  if (!client) {
+    return {
+      categories: [],
+      tablesReady: false,
+      error: 'Supabase is not configured.',
+    };
+  }
+
+  const { data, error } = await client
+    .from('categories')
+    .select('id, slug, name, description, image_url, display_order, is_active')
+    .order('display_order', { ascending: true });
+
+  if (error) {
+    return {
+      categories: [],
+      tablesReady: false,
+      error: isMissingRelationError(error)
+        ? 'Supabase categories table has not been created yet.'
+        : error.message,
+    };
+  }
+
+  return {
+    tablesReady: true,
+    categories: (data ?? []).map((row) => {
+      const slug = String(row.slug || 'kurtis') as CategorySlug;
+      return {
+        id: String(row.id),
+        slug,
+        name: String(row.name || CATEGORY_LABEL_MAP[slug] || slug),
+        description: String(row.description ?? ''),
+        imageUrl: row.image_url ? String(row.image_url) : undefined,
+        displayOrder: Number(row.display_order ?? 0),
+        isActive: row.is_active === undefined ? true : Boolean(row.is_active),
+      };
+    }),
+  };
+}
+
 export async function upsertAdminProductInSupabase(
   product: Product,
   isNew: boolean
 ): Promise<{ product?: Product; error?: string; missingTables?: boolean }> {
-  if (!supabase) return { error: 'Supabase is not configured.' };
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase is not configured.' };
 
-  // Resolve category_id by slug if available
-  const { data: catRow, error: catErr } = await supabase
+  // Validate discount_percent against DB check constraint (0..95)
+  const originalPrice =
+    product.originalPrice && product.originalPrice > product.price
+      ? product.originalPrice
+      : null;
+
+  if (originalPrice) {
+    const rawDiscount = Math.round(
+      ((originalPrice - product.price) / originalPrice) * 100
+    );
+    if (rawDiscount > 95) {
+      return {
+        error: 'Discount cannot exceed 95%. Please adjust Price or Original Price.',
+      };
+    }
+  }
+  if (
+    typeof product.discountPercent === 'number' &&
+    (product.discountPercent < 0 || product.discountPercent > 95)
+  ) {
+    return { error: 'Discount percentage must be between 0% and 95%.' };
+  }
+
+  // Resolve required NOT NULL category_id by slug
+  const { data: catRow, error: catErr } = await client
     .from('categories')
     .select('id')
     .eq('slug', product.category)
     .maybeSingle();
 
-  if (catErr && isMissingRelationError(catErr)) {
-    return { missingTables: true, error: 'Database tables not created yet.' };
+  if (catErr) {
+    if (isMissingRelationError(catErr)) {
+      return { missingTables: true, error: 'Database categories table not created yet.' };
+    }
+    return { error: catErr.message };
   }
 
+  const resolvedCategoryId = catRow?.id ?? product.categoryId;
+  if (!resolvedCategoryId) {
+    return {
+      error: `Category "${product.category}" was not found in the Supabase categories table.`,
+    };
+  }
+
+  const { primaryImage, imageUrls } = normalizeImageUrls(
+    product.primaryImage,
+    product.imageUrls
+  );
+  const discountPercent = computeDiscountPercent(
+    product.price,
+    originalPrice ?? undefined,
+    product.discountPercent
+  );
+
   const payload = {
-    sku: product.sku,
-    slug: product.slug,
-    name: product.name,
-    category_id: catRow?.id ?? product.categoryId ?? null,
-    price: product.price,
-    original_price: product.originalPrice ?? null,
-    discount_percent: product.discountPercent ?? null,
-    description: product.description,
-    fabric: product.fabric,
-    care_instructions: product.careInstructions,
+    sku: product.sku.trim(),
+    slug: product.slug.trim(),
+    name: product.name.trim(),
+    category_id: resolvedCategoryId,
+    price: Math.max(1, Math.round(product.price)),
+    original_price: originalPrice ? Math.round(originalPrice) : null,
+    discount_percent: discountPercent,
+    description: product.description.trim(),
+    fabric: product.fabric.trim(),
+    care_instructions: product.careInstructions.trim(),
     sizes: product.sizes,
     colors: product.colors,
     stock_status: product.stockStatus,
-    stock_count: product.stockCount,
+    stock_count: Math.max(0, Math.round(product.stockCount)),
+    rating: Math.min(5, Math.max(0, Number(product.rating ?? 4.8))),
     is_new_arrival: Boolean(product.isNewArrival),
     is_best_seller: Boolean(product.isBestSeller),
     is_trending: Boolean(product.isTrending),
-    is_active: true,
-    primary_image: product.primaryImage ?? null,
+    is_active: product.isActive ?? true,
+    popularity_score: Number.isFinite(product.popularityScore)
+      ? product.popularityScore
+      : 50,
+    primary_image: primaryImage ?? null,
+    image_urls: imageUrls,
+    image_focal_position: product.imageFocalPosition?.trim() || 'object-center',
     silhouette: product.silhouette,
     pattern_type: product.patternType ?? 'solid',
-    accent_hex: product.accentHex ?? product.colors[0]?.hex ?? '#EAE3D2',
+    accent_hex: product.accentHex ?? product.colors[0]?.hex ?? '#8C5A3C',
   };
 
   if (isNew) {
-    const { data, error } = await supabase
+    const { data, error } = await client
       .from('products')
       .insert(payload)
       .select('*, categories(slug, name)')
@@ -192,9 +395,12 @@ export async function upsertAdminProductInSupabase(
     return { product: mapProductRow(data as Record<string, unknown>) };
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('products')
-    .update(payload)
+    .update({
+      ...payload,
+      updated_at: new Date().toISOString(),
+    })
     .eq('id', product.id)
     .select('*, categories(slug, name)')
     .single();
@@ -211,11 +417,12 @@ export async function upsertAdminProductInSupabase(
 export async function deleteAdminProductInSupabase(
   productId: string
 ): Promise<{ error?: string; missingTables?: boolean }> {
-  if (!supabase) return { error: 'Supabase is not configured.' };
-  const { error } = await supabase.from('products').delete().eq('id', productId);
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase is not configured.' };
+  const { error } = await client.from('products').delete().eq('id', productId);
   if (error) {
     if (isMissingRelationError(error)) {
-      return { missingTables: true };
+      return { missingTables: true, error: 'Products table not created yet.' };
     }
     return { error: error.message };
   }
@@ -226,9 +433,10 @@ export async function fetchCustomerAddresses(userId: string): Promise<{
   addresses: SavedAddress[];
   tablesReady: boolean;
 }> {
-  if (!supabase) return { addresses: [], tablesReady: false };
+  const client = await ensureSupabaseClient();
+  if (!client) return { addresses: [], tablesReady: false };
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('addresses')
     .select('*')
     .eq('user_id', userId)
@@ -264,16 +472,17 @@ export async function saveCustomerAddress(
   userId: string,
   addr: Omit<SavedAddress, 'id' | 'userId'>
 ): Promise<{ address?: SavedAddress; error?: string }> {
-  if (!supabase) return { error: 'Supabase client is not configured.' };
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase client is not configured.' };
 
   if (addr.isDefault) {
-    await supabase
+    await client
       .from('addresses')
       .update({ is_default: false })
       .eq('user_id', userId);
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('addresses')
     .insert({
       user_id: userId,
@@ -318,8 +527,9 @@ export async function saveCustomerAddress(
 export async function deleteCustomerAddress(
   addressId: string
 ): Promise<{ error?: string }> {
-  if (!supabase) return { error: 'Supabase client is not configured.' };
-  const { error } = await supabase.from('addresses').delete().eq('id', addressId);
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase client is not configured.' };
+  const { error } = await client.from('addresses').delete().eq('id', addressId);
   return error ? { error: error.message } : {};
 }
 
@@ -327,9 +537,10 @@ export async function fetchCustomerOrders(userId: string): Promise<{
   orders: OrderRecord[];
   tablesReady: boolean;
 }> {
-  if (!supabase) return { orders: [], tablesReady: false };
+  const client = await ensureSupabaseClient();
+  if (!client) return { orders: [], tablesReady: false };
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('orders')
     .select(
       `
@@ -405,9 +616,10 @@ export async function fetchAdminOrders(): Promise<{
   orders: AdminOrderRecord[];
   tablesReady: boolean;
 }> {
-  if (!supabase) return { orders: [], tablesReady: false };
+  const client = await ensureSupabaseClient();
+  if (!client) return { orders: [], tablesReady: false };
 
-  const { data, error } = await supabase
+  const { data, error } = await client
     .from('orders')
     .select(
       `
@@ -461,8 +673,9 @@ export async function updateAdminOrderStatus(
     trackingNumber?: string;
   }
 ): Promise<{ error?: string }> {
-  if (!supabase) return { error: 'Supabase is not configured.' };
-  const { error } = await supabase
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase is not configured.' };
+  const { error } = await client
     .from('orders')
     .update({
       order_status: updates.orderStatus,
@@ -479,9 +692,10 @@ export async function fetchAdminCustomers(): Promise<{
   customers: AdminCustomerRecord[];
   tablesReady: boolean;
 }> {
-  if (!supabase) return { customers: [], tablesReady: false };
+  const client = await ensureSupabaseClient();
+  if (!client) return { customers: [], tablesReady: false };
 
-  const { data: profiles, error: profErr } = await supabase
+  const { data: profiles, error: profErr } = await client
     .from('profiles')
     .select('id, full_name, email, phone, created_at')
     .order('created_at', { ascending: false });
@@ -493,7 +707,7 @@ export async function fetchAdminCustomers(): Promise<{
     return { customers: [], tablesReady: false };
   }
 
-  const { data: orders } = await supabase
+  const { data: orders } = await client
     .from('orders')
     .select('user_id, total_amount, shipping_city, created_at');
 
@@ -544,11 +758,12 @@ export async function fetchAdminCustomers(): Promise<{
 export async function uploadProductImageToStorage(
   file: File
 ): Promise<{ publicUrl?: string; error?: string }> {
-  if (!supabase) return { error: 'Supabase is not configured.' };
+  const client = await ensureSupabaseClient();
+  if (!client) return { error: 'Supabase is not configured.' };
   const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
   const filePath = `products/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
-  const { error: uploadErr } = await supabase.storage
+  const { error: uploadErr } = await client.storage
     .from('product-images')
     .upload(filePath, file, { upsert: false });
 
@@ -556,6 +771,6 @@ export async function uploadProductImageToStorage(
     return { error: uploadErr.message };
   }
 
-  const { data } = supabase.storage.from('product-images').getPublicUrl(filePath);
+  const { data } = client.storage.from('product-images').getPublicUrl(filePath);
   return { publicUrl: data.publicUrl };
 }

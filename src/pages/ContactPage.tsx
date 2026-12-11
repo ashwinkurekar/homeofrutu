@@ -66,10 +66,10 @@ export function ContactPage() {
         </div>
       </section>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-12 gap-12">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12">
         {/* Left: Direct Channels */}
-        <div className="lg:col-span-5 space-y-6">
-          <div className="p-6 bg-[#FAF8F5] border border-[#E6E0D8] space-y-5">
+        <div className="lg:col-span-5 space-y-6 min-w-0">
+          <div className="p-5 sm:p-6 bg-[#FAF8F5] border border-[#E6E0D8] space-y-5">
             <h2 className="font-editorial text-2xl font-medium text-[#141210]">
               Direct Channels
             </h2>
@@ -77,14 +77,14 @@ export function ContactPage() {
             <div className="space-y-4 text-sm text-[#3B302B]">
               <div className="flex items-start gap-3">
                 <MessageCircle className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-[#141210]">WhatsApp Support &amp; Product Enquiries</p>
                   <p className="text-[#5C4D44] tabular-nums">{siteConfig.whatsapp.displayNumber}</p>
                   <a
                     href={buildSupportWhatsAppUrl()}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-2 inline-flex items-center gap-2 px-4 py-2 bg-[#231917] text-white text-xs font-medium hover:bg-[#3A2B27] transition-colors"
+                    className="mt-2 inline-flex items-center gap-2 px-4 py-2.5 bg-[#231917] text-white text-xs font-medium hover:bg-[#3A2B27] transition-colors"
                   >
                     <span>Message on WhatsApp</span>
                   </a>
@@ -93,7 +93,7 @@ export function ContactPage() {
 
               <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
                 <Phone className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-[#141210]">Business Phone</p>
                   <p className="text-[#5C4D44] tabular-nums">{siteConfig.contact.phoneDisplay}</p>
                 </div>
@@ -101,11 +101,11 @@ export function ContactPage() {
 
               <div className="flex items-start gap-3 pt-3 border-t border-[#E6E0D8]">
                 <Mail className="w-4 h-4 text-[#231917] shrink-0 mt-1" />
-                <div>
+                <div className="min-w-0">
                   <p className="font-semibold text-[#141210]">Customer Support Email</p>
                   <a
                     href={`mailto:${siteConfig.contact.supportEmail}`}
-                    className="text-[#5C4D44] underline underline-offset-4 hover:text-[#141210]"
+                    className="text-[#5C4D44] underline underline-offset-4 hover:text-[#141210] break-all sm:break-normal"
                   >
                     {siteConfig.contact.supportEmail}
                   </a>
@@ -152,8 +152,8 @@ export function ContactPage() {
         </div>
 
         {/* Right: Validated Contact Form with Mailto Fallback */}
-        <div className="lg:col-span-7">
-          <div className="p-6 sm:p-10 border border-[#E6E0D8] bg-white">
+        <div className="lg:col-span-7 min-w-0">
+          <div className="p-5 sm:p-10 border border-[#E6E0D8] bg-white">
             <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
               Send an Inquiry
             </h2>
@@ -172,7 +172,7 @@ export function ContactPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
                   />
                   {errors.name && <p className="text-xs text-[#7D2E18] mt-1">{errors.name}</p>}
                 </div>
@@ -186,7 +186,7 @@ export function ContactPage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@example.com"
-                    className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                    className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
                   />
                   {errors.email && <p className="text-xs text-[#7D2E18] mt-1">{errors.email}</p>}
                 </div>
@@ -201,7 +201,7 @@ export function ContactPage() {
                   value={subject}
                   onChange={(e) => setSubject(e.target.value)}
                   placeholder="Sizing question, bulk order, exchange request..."
-                  className="w-full px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 border border-[#E6E0D8] focus:border-[#231917] text-sm focus:outline-none"
                 />
                 {errors.subject && <p className="text-xs text-[#7D2E18] mt-1">{errors.subject}</p>}
               </div>
@@ -222,7 +222,7 @@ export function ContactPage() {
 
               <button
                 type="submit"
-                className="px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+                className="w-full sm:w-auto min-h-[46px] px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
               >
                 Prepare Email Draft
               </button>

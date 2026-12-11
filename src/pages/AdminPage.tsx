@@ -3,13 +3,16 @@ import {
   AlertTriangle,
   Boxes,
   CheckCircle2,
+  ChevronDown,
   FolderTree,
   LayoutDashboard,
   Lock,
   LogOut,
+  Menu,
   Package,
   Pencil,
   Plus,
+  RefreshCw,
   RotateCcw,
   Settings,
   ShieldCheck,
@@ -17,6 +20,7 @@ import {
   Trash2,
   Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PageMeta } from '@/src/components/PageMeta';
@@ -76,14 +80,23 @@ export function AdminPage() {
   const { user, profile, isAdmin, loading: authLoading, signOut } = useAuth();
   const {
     products,
-    catalogSource,
+    adminProducts,
+    categories,
+    supabaseConnected,
+    tablesReady,
+    categoriesTablesReady,
+    catalogError,
+    categoriesError,
+    loadingCatalog,
     addProduct,
     updateProduct,
     deleteProduct,
     resetDemoCatalog,
+    refreshAdminCatalog,
   } = useCatalog();
 
   const [activeTab, setActiveTab] = useState<AdminTab>('overview');
+  const [mobileAdminMenuOpen, setMobileAdminMenuOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [statusMessage, setStatusMessage] = useState<string>('');
   const [errorMessage, setErrorMessage] = useState<string>('');
@@ -124,34 +137,40 @@ export function AdminPage() {
   const [formColorName, setFormColorName] = useState('Warm Ivory');
   const [formColorHex, setFormColorHex] = useState('#EAE3D2');
   const [formPrimaryImage, setFormPrimaryImage] = useState('');
+  const [formAdditionalImages, setFormAdditionalImages] = useState('');
+  const [formImageFocalPosition, setFormImageFocalPosition] =
+    useState('object-center');
   const [formIsNew, setFormIsNew] = useState(true);
   const [formIsBestSeller, setFormIsBestSeller] = useState(false);
   const [formIsTrending, setFormIsTrending] = useState(false);
+  const [formIsActive, setFormIsActive] = useState(true);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [savingProduct, setSavingProduct] = useState(false);
 
   useEffect(() => {
     if (!isAdmin) return;
 
+    void refreshAdminCatalog();
+
     fetch('/api/checkout/status')
       .then((res) => res.json())
       .then((data) => setGatewayStatus(data))
       .catch(() => setGatewayStatus(null));
 
-    fetchAdminOrders().then(({ orders: liveOrders, tablesReady }) => {
-      if (tablesReady) {
+    fetchAdminOrders().then(({ orders: liveOrders, tablesReady: ordersReady }) => {
+      if (ordersReady) {
         setOrders(liveOrders);
         setOrdersSource('supabase');
       }
     });
 
-    fetchAdminCustomers().then(({ customers: liveCustomers, tablesReady }) => {
-      if (tablesReady) {
+    fetchAdminCustomers().then(({ customers: liveCustomers, tablesReady: custReady }) => {
+      if (custReady) {
         setCustomers(liveCustomers);
         setCustomersSource('supabase');
       }
     });
-  }, [isAdmin]);
+  }, [isAdmin, refreshAdminCatalog]);
 
   if (authLoading) {
     return (
@@ -167,7 +186,7 @@ export function AdminPage() {
     return (
       <div className="bg-[#FAF8F5] min-h-screen flex items-center justify-center p-4">
         <PageMeta title={`Admin Access Restricted — ${siteConfig.brandName}`} />
-        <div className="max-w-lg w-full bg-white border border-[#E6E0D8] p-8 sm:p-10 space-y-5">
+        <div className="max-w-lg w-full bg-white border border-[#E6E0D8] p-5 sm:p-10 space-y-5">
           <div className="w-12 h-12 bg-[#231917] text-white flex items-center justify-center">
             <Lock className="w-5 h-5" />
           </div>
@@ -175,7 +194,7 @@ export function AdminPage() {
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
               {siteConfig.brandName} · Protected Workspace
             </p>
-            <h1 className="font-editorial text-3xl font-medium text-[#141210] mt-1">
+            <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210] mt-1">
               {!user ? 'Admin Sign In Required' : 'Admin Access Restricted'}
             </h1>
           </div>
@@ -188,13 +207,13 @@ export function AdminPage() {
               <div className="flex flex-wrap gap-3 pt-2">
                 <Link
                   to="/login?redirect=/admin"
-                  className="px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+                  className="inline-flex items-center justify-center min-h-[42px] px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
                 >
                   Sign In as Admin
                 </Link>
                 <Link
                   to="/"
-                  className="px-6 py-3 border border-[#E6E0D8] text-xs font-medium text-[#141210]"
+                  className="inline-flex items-center justify-center min-h-[42px] px-6 py-3 border border-[#E6E0D8] text-xs font-medium text-[#141210]"
                 >
                   Return to Storefront
                 </Link>
@@ -203,7 +222,8 @@ export function AdminPage() {
           ) : (
             <>
               <p className="text-sm text-[#5C4D44] leading-relaxed">
-                You are currently signed in as <strong>{user.email}</strong>, which does not currently hold an active entry in the <code>public.admin_roles</code> table.
+                You are currently signed in as{' '}
+                <strong className="break-all sm:break-normal">{user.email}</strong>, which does not currently hold an active entry in the <code>public.admin_roles</code> table.
               </p>
               <div className="p-4 bg-[#FAF8F5] border border-[#E6E0D8] text-xs text-[#3B302B] space-y-2">
                 <p className="font-semibold text-[#141210]">
@@ -212,7 +232,7 @@ export function AdminPage() {
                 <p>
                   Run your database schema migration in the Supabase SQL Editor, then execute:
                 </p>
-                <pre className="p-3 bg-white border border-[#E6E0D8] overflow-x-auto text-[11px] text-[#141210]">
+                <pre className="p-3 bg-white border border-[#E6E0D8] overflow-x-auto whitespace-pre-wrap break-all sm:whitespace-pre sm:break-normal text-[11px] text-[#141210]">
                   {`insert into public.admin_roles (user_id, role)\nvalues ('${user.id}', 'owner')\non conflict (user_id) do nothing;`}
                 </pre>
               </div>
@@ -220,13 +240,13 @@ export function AdminPage() {
                 <button
                   type="button"
                   onClick={() => void signOut()}
-                  className="px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
+                  className="inline-flex items-center justify-center min-h-[42px] px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em]"
                 >
                   Sign Out
                 </button>
                 <Link
                   to="/"
-                  className="px-5 py-3 border border-[#E6E0D8] text-xs font-medium text-[#141210]"
+                  className="inline-flex items-center justify-center min-h-[42px] px-5 py-3 border border-[#E6E0D8] text-xs font-medium text-[#141210]"
                 >
                   Return to Storefront
                 </Link>
@@ -238,11 +258,15 @@ export function AdminPage() {
     );
   }
 
+  const managedProducts = tablesReady ? adminProducts : products;
+  const activeCategories =
+    categoriesTablesReady && categories.length > 0 ? categories : demoAdminCategories;
+
   const startAddProduct = () => {
     setEditingProduct(null);
     setFormName('');
     setFormSku(`HR-NEW-${Math.floor(100 + Math.random() * 899)}`);
-    setFormCategory('kurtis');
+    setFormCategory(activeCategories[0]?.slug ?? 'kurtis');
     setFormPrice('1999');
     setFormOriginalPrice('2499');
     setFormStockCount('20');
@@ -253,15 +277,20 @@ export function AdminPage() {
     setFormColorName('Warm Ivory');
     setFormColorHex('#EAE3D2');
     setFormPrimaryImage('');
+    setFormAdditionalImages('');
+    setFormImageFocalPosition('object-center');
     setFormIsNew(true);
     setFormIsBestSeller(false);
     setFormIsTrending(false);
+    setFormIsActive(true);
     setStatusMessage('');
     setErrorMessage('');
     setActiveTab('add-product');
   };
 
   const startEditProduct = (product: Product) => {
+    const primary = product.primaryImage ?? product.imageUrls?.[0] ?? '';
+    const extraUrls = (product.imageUrls ?? []).filter((u) => u && u !== primary);
     setEditingProduct(product);
     setFormName(product.name);
     setFormSku(product.sku);
@@ -275,10 +304,13 @@ export function AdminPage() {
     setFormDescription(product.description);
     setFormColorName(product.colors[0]?.name ?? 'Neutral');
     setFormColorHex(product.colors[0]?.hex ?? '#CBB9A1');
-    setFormPrimaryImage(product.primaryImage ?? '');
+    setFormPrimaryImage(primary);
+    setFormAdditionalImages(extraUrls.join(', '));
+    setFormImageFocalPosition(product.imageFocalPosition || 'object-center');
     setFormIsNew(Boolean(product.isNewArrival));
     setFormIsBestSeller(Boolean(product.isBestSeller));
     setFormIsTrending(Boolean(product.isTrending));
+    setFormIsActive(product.isActive !== false);
     setStatusMessage('');
     setErrorMessage('');
     setActiveTab('edit-product');
@@ -312,19 +344,51 @@ export function AdminPage() {
       return;
     }
 
-    const priceNum = Math.max(1, Number(formPrice) || 1999);
-    const origNum = Number(formOriginalPrice) || undefined;
-    const stockNum = Math.max(0, Number(formStockCount) || 0);
+    const parsedPrice = Number(formPrice);
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 1) {
+      setErrorMessage('Please enter a valid selling price of at least ₹1.');
+      return;
+    }
+    const priceNum = Math.round(parsedPrice);
+
+    const parsedOrig = formOriginalPrice.trim() ? Number(formOriginalPrice) : undefined;
+    if (parsedOrig !== undefined && (!Number.isFinite(parsedOrig) || parsedOrig < 0)) {
+      setErrorMessage('Please enter a valid original price.');
+      return;
+    }
+    const origNum = parsedOrig && parsedOrig > priceNum ? Math.round(parsedOrig) : undefined;
+
+    let discountPercent: number | undefined;
+    if (origNum && origNum > priceNum) {
+      discountPercent = Math.round(((origNum - priceNum) / origNum) * 100);
+      if (discountPercent > 95) {
+        setErrorMessage(
+          'Discount cannot exceed 95%. Please adjust Price or Original Price.'
+        );
+        return;
+      }
+      if (discountPercent <= 0) {
+        discountPercent = undefined;
+      }
+    }
+
+    const stockNum = Math.max(0, Math.round(Number(formStockCount) || 0));
     const stockStatus: StockStatus =
       stockNum === 0 ? 'Out of Stock' : stockNum <= 8 ? 'Low Stock' : 'In Stock';
-    const discountPercent =
-      origNum && origNum > priceNum
-        ? Math.round(((origNum - priceNum) / origNum) * 100)
-        : undefined;
     const parsedSizes = formSizes
       .split(',')
       .map((s) => s.trim())
       .filter(Boolean);
+
+    const cleanPrimary = formPrimaryImage.trim();
+    const extraImageUrls = formAdditionalImages
+      .split(/[\n,]/)
+      .map((u) => u.trim())
+      .filter(Boolean);
+    const mergedImageUrls = Array.from(
+      new Set([cleanPrimary, ...extraImageUrls].filter(Boolean))
+    );
+    const selectedCategoryMeta = activeCategories.find((c) => c.slug === formCategory);
 
     setSavingProduct(true);
 
@@ -334,9 +398,11 @@ export function AdminPage() {
         name: formName.trim(),
         sku: formSku.trim(),
         category: formCategory,
-        categoryLabel: CATEGORY_LABEL_MAP[formCategory],
+        categoryId: selectedCategoryMeta?.id ?? editingProduct.categoryId,
+        categoryLabel:
+          selectedCategoryMeta?.name ?? CATEGORY_LABEL_MAP[formCategory],
         price: priceNum,
-        originalPrice: origNum && origNum > priceNum ? origNum : undefined,
+        originalPrice: origNum,
         discountPercent,
         stockCount: stockNum,
         stockStatus,
@@ -344,10 +410,13 @@ export function AdminPage() {
         careInstructions: formCare.trim() || editingProduct.careInstructions,
         sizes: parsedSizes.length > 0 ? parsedSizes : editingProduct.sizes,
         description: formDescription.trim() || editingProduct.description,
-        primaryImage: formPrimaryImage.trim() || undefined,
+        primaryImage: cleanPrimary || undefined,
+        imageUrls: mergedImageUrls,
+        imageFocalPosition: formImageFocalPosition || 'object-center',
         isNewArrival: formIsNew,
         isBestSeller: formIsBestSeller,
         isTrending: formIsTrending,
+        isActive: formIsActive,
         colors: [
           { name: formColorName.trim() || 'Neutral', hex: formColorHex },
           ...editingProduct.colors.slice(1),
@@ -360,7 +429,11 @@ export function AdminPage() {
         setErrorMessage(error);
         return;
       }
-      setStatusMessage(`Updated "${updated.name}".`);
+      setStatusMessage(
+        tablesReady || supabaseConnected
+          ? `Updated "${updated.name}" in Supabase.`
+          : `Updated "${updated.name}".`
+      );
       setActiveTab('products');
       return;
     }
@@ -376,9 +449,11 @@ export function AdminPage() {
       slug,
       name: formName.trim(),
       category: formCategory,
-      categoryLabel: CATEGORY_LABEL_MAP[formCategory],
+      categoryId: selectedCategoryMeta?.id,
+      categoryLabel:
+        selectedCategoryMeta?.name ?? CATEGORY_LABEL_MAP[formCategory],
       price: priceNum,
-      originalPrice: origNum && origNum > priceNum ? origNum : undefined,
+      originalPrice: origNum,
       discountPercent,
       description:
         formDescription.trim() ||
@@ -399,9 +474,12 @@ export function AdminPage() {
       isNewArrival: formIsNew,
       isBestSeller: formIsBestSeller,
       isTrending: formIsTrending,
-      popularityScore: 80,
+      isActive: formIsActive,
+      popularityScore: 50,
       createdAt: new Date().toISOString().slice(0, 10),
-      primaryImage: formPrimaryImage.trim() || undefined,
+      primaryImage: cleanPrimary || undefined,
+      imageUrls: mergedImageUrls,
+      imageFocalPosition: formImageFocalPosition || 'object-center',
       silhouette:
         formCategory === 'dresses'
           ? 'dress-midi'
@@ -424,7 +502,11 @@ export function AdminPage() {
       setErrorMessage(error);
       return;
     }
-    setStatusMessage(`Added "${newProduct.name}" to catalog.`);
+    setStatusMessage(
+      tablesReady || supabaseConnected
+        ? `Published "${newProduct.name}" to Supabase catalog.`
+        : `Added "${newProduct.name}" to local preview catalog.`
+    );
     setActiveTab('products');
   };
 
@@ -461,8 +543,11 @@ export function AdminPage() {
     setStatusMessage('Order fulfillment status updated.');
   };
 
-  const totalInventoryUnits = products.reduce((sum, p) => sum + p.stockCount, 0);
-  const lowStockItems = products.filter((p) => p.stockCount <= 8);
+  const totalInventoryUnits = managedProducts.reduce(
+    (sum, p) => sum + p.stockCount,
+    0
+  );
+  const lowStockItems = managedProducts.filter((p) => p.stockCount <= 8);
 
   const navItems: Array<{ id: AdminTab; label: string; icon: React.ReactNode }> = [
     {
@@ -483,6 +568,18 @@ export function AdminPage() {
     { id: 'settings', label: 'Store Settings', icon: <Settings className="w-4 h-4" /> },
   ];
 
+  const catalogHeaderStatusText = loadingCatalog
+    ? 'Checking Supabase catalog connection...'
+    : catalogError
+      ? `Supabase error: ${catalogError}`
+      : tablesReady
+        ? managedProducts.length > 0
+          ? `Supabase connected · ${managedProducts.length} live catalog ${
+              managedProducts.length === 1 ? 'product' : 'products'
+            }`
+          : 'Supabase connected · Products table is currently empty (0 products)'
+        : 'Local catalog preview (Supabase not configured)';
+
   return (
     <div className="bg-[#FAF8F5] min-h-screen">
       <PageMeta
@@ -491,22 +588,23 @@ export function AdminPage() {
       />
 
       {/* Top Admin Session Bar */}
-      <div className="bg-[#231917] text-white px-4 sm:px-6 lg:px-8 py-3">
+      <div className="bg-[#231917] text-white px-3 sm:px-6 lg:px-8 py-3">
         <div className="max-w-[1440px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-          <div className="flex items-center gap-2">
-            {catalogSource === 'supabase' ? (
-              <ShieldCheck className="w-4 h-4 text-[#9FD3A8] shrink-0" />
+          <div className="flex items-start sm:items-center gap-2 min-w-0">
+            {tablesReady && !catalogError ? (
+              <ShieldCheck className="w-4 h-4 text-[#9FD3A8] shrink-0 mt-0.5 sm:mt-0" />
             ) : (
-              <AlertTriangle className="w-4 h-4 text-[#E6C594] shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-[#E6C594] shrink-0 mt-0.5 sm:mt-0" />
             )}
-            <span>
-              <strong>Admin Authenticated:</strong> {profile?.fullName || user.email} ·{' '}
-              {catalogSource === 'supabase'
-                ? 'Connected to live Supabase catalog'
-                : 'Local catalog preview (run SQL migration & seed products for live DB sync)'}
+            <span className="min-w-0 break-words leading-relaxed">
+              <strong>Admin Authenticated:</strong>{' '}
+              <span className="break-all sm:break-normal">
+                {profile?.fullName || user.email}
+              </span>{' '}
+              · {catalogHeaderStatusText}
             </span>
           </div>
-          <div className="flex items-center gap-4 shrink-0">
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
             <Link to="/" className="underline text-white/90">
               View Storefront
             </Link>
@@ -522,10 +620,77 @@ export function AdminPage() {
         </div>
       </div>
 
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-8 items-start">
-          {/* Sidebar */}
-          <aside className="bg-white border border-[#E6E0D8] p-4 space-y-1">
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-5 lg:gap-8 items-start">
+          {/* Mobile & Tablet Admin Section Navigation */}
+          <div className="lg:hidden bg-white border border-[#E6E0D8]">
+            <button
+              type="button"
+              onClick={() => setMobileAdminMenuOpen((prev) => !prev)}
+              aria-expanded={mobileAdminMenuOpen}
+              className="w-full flex items-center justify-between px-4 py-3 min-h-[48px] text-left"
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Menu className="w-4 h-4 text-[#231917] shrink-0" />
+                <div className="min-w-0">
+                  <p className="text-[10px] uppercase tracking-[0.16em] text-[#6E6259]">
+                    Admin Workspace
+                  </p>
+                  <p className="text-xs font-semibold text-[#141210] truncate">
+                    {navItems.find(
+                      (i) =>
+                        i.id === activeTab ||
+                        (i.id === 'products' && activeTab === 'edit-product')
+                    )?.label ?? 'Dashboard Overview'}
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.12em] font-semibold text-[#231917] shrink-0">
+                <span>{mobileAdminMenuOpen ? 'Close' : 'Menu'}</span>
+                {mobileAdminMenuOpen ? (
+                  <X className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </span>
+            </button>
+            {mobileAdminMenuOpen && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 p-3 border-t border-[#E6E0D8]">
+                {navItems.map((item) => {
+                  const isActive =
+                    activeTab === item.id ||
+                    (item.id === 'products' && activeTab === 'edit-product');
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setStatusMessage('');
+                        setErrorMessage('');
+                        setMobileAdminMenuOpen(false);
+                        if (item.id === 'add-product') {
+                          startAddProduct();
+                        } else {
+                          setActiveTab(item.id);
+                        }
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2.5 min-h-[42px] text-xs font-medium transition-colors text-left ${
+                        isActive
+                          ? 'bg-[#231917] text-white'
+                          : 'text-[#5C4D44] bg-[#FAF8F5] hover:text-[#141210]'
+                      }`}
+                    >
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Desktop Sidebar */}
+          <aside className="hidden lg:block bg-white border border-[#E6E0D8] p-4 space-y-1">
             <div className="px-3 py-2 pb-3 mb-2 border-b border-[#E6E0D8]">
               <p className="text-[11px] uppercase tracking-[0.16em] text-[#6E6259]">
                 {siteConfig.brandName}
@@ -563,7 +728,7 @@ export function AdminPage() {
           </aside>
 
           {/* Main Workspace */}
-          <div className="bg-white border border-[#E6E0D8] p-6 sm:p-8 space-y-6">
+          <div className="bg-white border border-[#E6E0D8] p-4 sm:p-6 lg:p-8 space-y-6 min-w-0">
             {statusMessage && (
               <div className="p-3.5 bg-[#FAF8F5] border border-[#231917] text-xs font-medium text-[#141210] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#3C6E47] shrink-0" />
@@ -578,10 +743,10 @@ export function AdminPage() {
 
             {/* 1. OVERVIEW */}
             {activeTab === 'overview' && (
-              <div className="space-y-8">
+              <div className="space-y-6 sm:space-y-8">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E0D8] pb-5">
-                  <div>
-                    <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <div className="min-w-0">
+                    <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
                       Dashboard Overview
                     </h1>
                     <p className="text-xs text-[#6E6259] mt-1">
@@ -591,44 +756,51 @@ export function AdminPage() {
                   <button
                     type="button"
                     onClick={startAddProduct}
-                    className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[40px] bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>Add Product</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 tabular-nums">
-                  <div className="p-5 bg-[#FAF8F5] border border-[#E6E0D8]">
-                    <p className="text-xs text-[#6E6259]">Catalog SKUs</p>
-                    <p className="text-3xl font-semibold text-[#141210] mt-1">
-                      {products.length}
+                <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-5 tabular-nums">
+                  <div className="p-3.5 sm:p-5 bg-[#FAF8F5] border border-[#E6E0D8] min-w-0">
+                    <p className="text-[11px] sm:text-xs text-[#6E6259]">Catalog SKUs</p>
+                    <p className="text-2xl sm:text-3xl font-semibold text-[#141210] mt-1">
+                      {managedProducts.length}
                     </p>
-                    <p className="text-[11px] text-[#6E6259] mt-1">
-                      Source: {catalogSource === 'supabase' ? 'Supabase DB' : 'Local Preview'}
+                    <p className="text-[11px] text-[#6E6259] mt-1 break-words">
+                      Source:{' '}
+                      {catalogError
+                        ? 'Supabase Error'
+                        : tablesReady
+                          ? managedProducts.length > 0
+                            ? 'Supabase DB (Live)'
+                            : 'Supabase DB (Empty)'
+                          : 'Local Preview'}
                     </p>
                   </div>
-                  <div className="p-5 bg-[#FAF8F5] border border-[#E6E0D8]">
-                    <p className="text-xs text-[#6E6259]">Total Inventory Units</p>
-                    <p className="text-3xl font-semibold text-[#141210] mt-1">
+                  <div className="p-3.5 sm:p-5 bg-[#FAF8F5] border border-[#E6E0D8] min-w-0">
+                    <p className="text-[11px] sm:text-xs text-[#6E6259]">Total Inventory Units</p>
+                    <p className="text-2xl sm:text-3xl font-semibold text-[#141210] mt-1">
                       {totalInventoryUnits}
                     </p>
                     <p className="text-[11px] text-[#8C5A3C] mt-1">
                       {lowStockItems.length} low-stock SKUs
                     </p>
                   </div>
-                  <div className="p-5 bg-[#FAF8F5] border border-[#E6E0D8]">
-                    <p className="text-xs text-[#6E6259]">Website Orders</p>
-                    <p className="text-3xl font-semibold text-[#141210] mt-1">
+                  <div className="p-3.5 sm:p-5 bg-[#FAF8F5] border border-[#E6E0D8] min-w-0">
+                    <p className="text-[11px] sm:text-xs text-[#6E6259]">Website Orders</p>
+                    <p className="text-2xl sm:text-3xl font-semibold text-[#141210] mt-1">
                       {orders.length}
                     </p>
                     <p className="text-[11px] text-[#6E6259] mt-1">
                       {ordersSource === 'supabase' ? 'Live Razorpay orders' : 'Sample preview'}
                     </p>
                   </div>
-                  <div className="p-5 bg-[#FAF8F5] border border-[#E6E0D8]">
-                    <p className="text-xs text-[#6E6259]">Registered Customers</p>
-                    <p className="text-3xl font-semibold text-[#141210] mt-1">
+                  <div className="p-3.5 sm:p-5 bg-[#FAF8F5] border border-[#E6E0D8] min-w-0">
+                    <p className="text-[11px] sm:text-xs text-[#6E6259]">Registered Customers</p>
+                    <p className="text-2xl sm:text-3xl font-semibold text-[#141210] mt-1">
                       {customers.length}
                     </p>
                     <p className="text-[11px] text-[#6E6259] mt-1">
@@ -641,7 +813,33 @@ export function AdminPage() {
                   <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-[#231917] mb-3">
                     Recent Website Orders {ordersSource === 'demo' ? '(Sample Preview)' : ''}
                   </h2>
-                  <div className="overflow-x-auto border border-[#E6E0D8]">
+                  {/* Mobile Orders Card List */}
+                  <div className="md:hidden space-y-3 tabular-nums">
+                    {orders.slice(0, 8).map((ord) => (
+                      <div
+                        key={ord.id}
+                        className="p-3.5 bg-[#FAF8F5] border border-[#E6E0D8] space-y-1.5 text-xs"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-semibold text-[#141210]">{ord.orderNumber}</span>
+                          <span className="font-semibold text-[#141210]">
+                            {formatINR(ord.totalAmount)}
+                          </span>
+                        </div>
+                        <p className="text-[#5C4D44]">
+                          {ord.customerName} · {ord.city}
+                        </p>
+                        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6259] capitalize pt-1 border-t border-[#E6E0D8]">
+                          <span>Payment: {ord.paymentStatus}</span>
+                          <span className="font-medium text-[#141210]">
+                            {ord.status.replace('_', ' ')}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  {/* Tablet & Desktop Orders Table */}
+                  <div className="hidden md:block overflow-x-auto border border-[#E6E0D8]">
                     <table className="w-full text-left text-xs tabular-nums">
                       <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
                         <tr>
@@ -679,25 +877,48 @@ export function AdminPage() {
             {activeTab === 'products' && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E0D8] pb-5">
-                  <div>
-                    <h1 className="font-editorial text-3xl font-medium text-[#141210]">
-                      Products ({products.length})
+                  <div className="min-w-0">
+                    <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
+                      Products ({managedProducts.length})
                     </h1>
                     <p className="text-xs text-[#6E6259] mt-1">
-                      {catalogSource === 'supabase'
-                        ? 'Synced with Supabase products table.'
-                        : 'Running on local preview catalog until Supabase tables are populated.'}
+                      {catalogError
+                        ? `Supabase connection or schema error: ${catalogError}`
+                        : tablesReady
+                          ? managedProducts.length > 0
+                            ? `Supabase connected — showing ${managedProducts.length} database ${
+                                managedProducts.length === 1 ? 'product' : 'products'
+                              } (active and inactive).`
+                            : 'Supabase connected — products table is currently empty. Add your first product to publish it to the live storefront.'
+                          : 'Running on local preview catalog (Supabase is not configured).'}
                     </p>
                   </div>
-                  <div className="flex items-center gap-3">
-                    {catalogSource === 'local' && (
+                  <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                    {supabaseConnected && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setStatusMessage('');
+                          setErrorMessage('');
+                          void refreshAdminCatalog();
+                        }}
+                        disabled={loadingCatalog}
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] border border-[#E6E0D8] text-xs text-[#5C4D44] hover:text-[#141210] disabled:opacity-60"
+                      >
+                        <RefreshCw
+                          className={`w-3.5 h-3.5 ${loadingCatalog ? 'animate-spin' : ''}`}
+                        />
+                        <span>{loadingCatalog ? 'Syncing...' : 'Refresh'}</span>
+                      </button>
+                    )}
+                    {!supabaseConnected && !tablesReady && (
                       <button
                         type="button"
                         onClick={() => {
                           resetDemoCatalog();
-                          setStatusMessage('Demo catalog restored to default 18 items.');
+                          setStatusMessage('Demo catalog restored to default items.');
                         }}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2.5 border border-[#E6E0D8] text-xs text-[#5C4D44] hover:text-[#141210]"
+                        className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] border border-[#E6E0D8] text-xs text-[#5C4D44] hover:text-[#141210]"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
                         <span>Reset Local Data</span>
@@ -706,7 +927,7 @@ export function AdminPage() {
                     <button
                       type="button"
                       onClick={startAddProduct}
-                      className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 min-h-[40px] bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>Add Product</span>
@@ -714,39 +935,73 @@ export function AdminPage() {
                   </div>
                 </div>
 
-                <div className="overflow-x-auto border border-[#E6E0D8]">
-                  <table className="w-full text-left text-xs tabular-nums">
-                    <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
-                      <tr>
-                        <th className="py-3 px-4">SKU</th>
-                        <th className="py-3 px-4">Product Name</th>
-                        <th className="py-3 px-4">Category</th>
-                        <th className="py-3 px-4">Price</th>
-                        <th className="py-3 px-4">Stock</th>
-                        <th className="py-3 px-4 text-right">Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#F0EBE4]">
-                      {products.map((prod) => (
-                        <tr key={prod.id}>
-                          <td className="py-3 px-4 text-[#6E6259]">{prod.sku}</td>
-                          <td className="py-3 px-4 font-medium text-[#141210]">
-                            {prod.name}
-                          </td>
-                          <td className="py-3 px-4">{prod.categoryLabel}</td>
-                          <td className="py-3 px-4 font-semibold">
-                            {formatINR(prod.price)}
-                          </td>
-                          <td className="py-3 px-4">
-                            {prod.stockCount} ({prod.stockStatus})
-                          </td>
-                          <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                {catalogError && (
+                  <div className="p-4 bg-[#FDF3EF] border border-[#E3B4A4] text-xs text-[#7D2E18]">
+                    <strong>Database Sync Issue:</strong> {catalogError}
+                  </div>
+                )}
+
+                {tablesReady && managedProducts.length === 0 && !catalogError ? (
+                  <div className="p-6 sm:p-10 bg-[#FAF8F5] border border-[#E6E0D8] text-center space-y-3">
+                    <p className="font-editorial text-xl sm:text-2xl text-[#141210]">
+                      Supabase Products Table Is Empty
+                    </p>
+                    <p className="text-xs text-[#5C4D44] max-w-md mx-auto">
+                      Your Supabase database is connected and ready. Click below to add your first garment—it will save directly to Supabase and appear immediately on the live storefront.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={startAddProduct}
+                      className="inline-flex items-center justify-center gap-1.5 mt-2 px-5 py-2.5 min-h-[42px] bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em]"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add First Product</span>
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    {/* Mobile Products Cards */}
+                    <div className="md:hidden space-y-3 tabular-nums">
+                      {managedProducts.map((prod) => (
+                        <div
+                          key={prod.id}
+                          className="p-3.5 bg-[#FAF8F5] border border-[#E6E0D8] space-y-2.5 text-xs"
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[11px] text-[#6E6259]">{prod.sku}</span>
+                            <span
+                              className={
+                                prod.isActive === false
+                                  ? 'text-[#7D2E18] font-semibold'
+                                  : 'text-[#3C6E47] font-semibold'
+                              }
+                            >
+                              {prod.isActive === false ? 'Inactive' : 'Active'}
+                            </span>
+                          </div>
+                          <div>
+                            <p className="text-sm font-semibold text-[#141210] leading-snug">
+                              {prod.name}
+                            </p>
+                            <p className="text-[11px] text-[#6E6259] mt-0.5">
+                              {prod.categoryLabel}
+                            </p>
+                          </div>
+                          <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-[#E6E0D8]">
+                            <span className="font-semibold text-[#141210]">
+                              {formatINR(prod.price)}
+                            </span>
+                            <span className="text-[#5C4D44]">
+                              {prod.stockCount} ({prod.stockStatus})
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 pt-1">
                             <button
                               type="button"
                               onClick={() => startEditProduct(prod)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E0D8] hover:border-[#231917]"
+                              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] hover:border-[#231917] text-xs font-medium text-[#141210]"
                             >
-                              <Pencil className="w-3 h-3" />
+                              <Pencil className="w-3.5 h-3.5" />
                               <span>Edit</span>
                             </button>
                             <button
@@ -759,17 +1014,87 @@ export function AdminPage() {
                                   setStatusMessage(`Removed "${prod.name}".`);
                                 }
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E0D8] text-[#7D2E18] hover:border-[#7D2E18]"
+                              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-[#7D2E18] hover:border-[#7D2E18] text-xs font-medium"
                             >
-                              <Trash2 className="w-3 h-3" />
+                              <Trash2 className="w-3.5 h-3.5" />
                               <span>Delete</span>
                             </button>
-                          </td>
-                        </tr>
+                          </div>
+                        </div>
                       ))}
-                    </tbody>
-                  </table>
-                </div>
+                    </div>
+
+                    {/* Tablet & Desktop Products Table */}
+                    <div className="hidden md:block overflow-x-auto border border-[#E6E0D8]">
+                      <table className="w-full text-left text-xs tabular-nums">
+                        <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
+                          <tr>
+                            <th className="py-3 px-4">SKU</th>
+                            <th className="py-3 px-4">Product Name</th>
+                            <th className="py-3 px-4">Category</th>
+                            <th className="py-3 px-4">Price</th>
+                            <th className="py-3 px-4">Stock</th>
+                            <th className="py-3 px-4">Visibility</th>
+                            <th className="py-3 px-4 text-right">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[#F0EBE4]">
+                          {managedProducts.map((prod) => (
+                            <tr key={prod.id}>
+                              <td className="py-3 px-4 text-[#6E6259]">{prod.sku}</td>
+                              <td className="py-3 px-4 font-medium text-[#141210]">
+                                {prod.name}
+                              </td>
+                              <td className="py-3 px-4">{prod.categoryLabel}</td>
+                              <td className="py-3 px-4 font-semibold">
+                                {formatINR(prod.price)}
+                              </td>
+                              <td className="py-3 px-4">
+                                {prod.stockCount} ({prod.stockStatus})
+                              </td>
+                              <td className="py-3 px-4">
+                                <span
+                                  className={
+                                    prod.isActive === false
+                                      ? 'text-[#7D2E18] font-medium'
+                                      : 'text-[#3C6E47] font-medium'
+                                  }
+                                >
+                                  {prod.isActive === false ? 'Inactive' : 'Active'}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-right space-x-2 whitespace-nowrap">
+                                <button
+                                  type="button"
+                                  onClick={() => startEditProduct(prod)}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E0D8] hover:border-[#231917]"
+                                >
+                                  <Pencil className="w-3 h-3" />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    const { error } = await deleteProduct(prod.id);
+                                    if (error) {
+                                      setErrorMessage(error);
+                                    } else {
+                                      setStatusMessage(`Removed "${prod.name}".`);
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 border border-[#E6E0D8] text-[#7D2E18] hover:border-[#7D2E18]"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>Delete</span>
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
+                )}
               </div>
             )}
 
@@ -777,7 +1102,7 @@ export function AdminPage() {
             {(activeTab === 'add-product' || activeTab === 'edit-product') && (
               <div className="space-y-6 max-w-2xl">
                 <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210] break-words">
                     {editingProduct ? `Edit Product: ${editingProduct.name}` : 'Add New Product'}
                   </h1>
                   <p className="text-xs text-[#6E6259] mt-1">
@@ -796,7 +1121,7 @@ export function AdminPage() {
                         value={formName}
                         onChange={(e) => setFormName(e.target.value)}
                         placeholder="e.g., Handwoven Linen Kurti"
-                        className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm"
+                        className="w-full px-3.5 py-2.5 min-h-[42px] border border-[#E6E0D8] text-sm"
                       />
                     </div>
                     <div>
@@ -807,18 +1132,18 @@ export function AdminPage() {
                         type="text"
                         value={formSku}
                         onChange={(e) => setFormSku(e.target.value)}
-                        className="w-full px-3.5 py-2.5 border border-[#E6E0D8] text-sm tabular-nums"
+                        className="w-full px-3.5 py-2.5 min-h-[42px] border border-[#E6E0D8] text-sm tabular-nums"
                       />
                     </div>
                   </div>
 
                   {/* Product Image URL + Supabase Storage Upload */}
-                  <div className="p-4 bg-[#FAF8F5] border border-[#E6E0D8] space-y-3">
+                  <div className="p-3.5 sm:p-4 bg-[#FAF8F5] border border-[#E6E0D8] space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label className="text-xs font-medium text-[#231917]">
                         Primary Product Image
                       </label>
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#231917] text-white text-[11px] font-semibold uppercase tracking-[0.1em] cursor-pointer">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] bg-[#231917] text-white text-[11px] font-semibold uppercase tracking-[0.1em] cursor-pointer">
                         <Upload className="w-3.5 h-3.5" />
                         <span>
                           {uploadingImage ? 'Uploading...' : 'Upload to Supabase Storage'}
@@ -837,14 +1162,42 @@ export function AdminPage() {
                       value={formPrimaryImage}
                       onChange={(e) => setFormPrimaryImage(e.target.value)}
                       placeholder="https://... or upload an image above"
-                      className="w-full px-3.5 py-2 bg-white border border-[#E6E0D8] text-xs"
+                      className="w-full px-3.5 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-xs"
                     />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] text-[#6E6259] mb-1">
+                          Additional Image URLs (optional, comma-separated)
+                        </label>
+                        <input
+                          type="text"
+                          value={formAdditionalImages}
+                          onChange={(e) => setFormAdditionalImages(e.target.value)}
+                          placeholder="https://..., https://..."
+                          className="w-full px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] text-[#6E6259] mb-1">
+                          Image Crop / Focal Position
+                        </label>
+                        <select
+                          value={formImageFocalPosition}
+                          onChange={(e) => setFormImageFocalPosition(e.target.value)}
+                          className="w-full px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-xs"
+                        >
+                          <option value="object-center">Center (Default)</option>
+                          <option value="object-top">Top (Portrait / Neckline)</option>
+                          <option value="object-bottom">Bottom (Hem / Footwear)</option>
+                        </select>
+                      </div>
+                    </div>
                     {formPrimaryImage && (
                       <div className="w-24 aspect-[3/4] bg-white border border-[#E6E0D8] overflow-hidden">
                         <img
                           src={formPrimaryImage}
                           alt="Product preview"
-                          className="w-full h-full object-cover object-top"
+                          className={`w-full h-full object-cover ${formImageFocalPosition}`}
                         />
                       </div>
                     )}
@@ -858,11 +1211,11 @@ export function AdminPage() {
                       <select
                         value={formCategory}
                         onChange={(e) => setFormCategory(e.target.value as CategorySlug)}
-                        className="w-full px-3 py-2.5 border border-[#E6E0D8] text-sm bg-white"
+                        className="w-full px-3 py-2.5 min-h-[42px] border border-[#E6E0D8] text-sm bg-white"
                       >
-                        {Object.entries(CATEGORY_LABEL_MAP).map(([slug, label]) => (
-                          <option key={slug} value={slug}>
-                            {label}
+                        {activeCategories.map((cat) => (
+                          <option key={cat.slug} value={cat.slug}>
+                            {cat.name}
                           </option>
                         ))}
                       </select>
@@ -980,6 +1333,15 @@ export function AdminPage() {
                     <label className="inline-flex items-center gap-2">
                       <input
                         type="checkbox"
+                        checked={formIsActive}
+                        onChange={(e) => setFormIsActive(e.target.checked)}
+                        className="accent-[#231917]"
+                      />
+                      <span>Active (Visible on Storefront)</span>
+                    </label>
+                    <label className="inline-flex items-center gap-2">
+                      <input
+                        type="checkbox"
                         checked={formIsNew}
                         onChange={(e) => setFormIsNew(e.target.checked)}
                         className="accent-[#231917]"
@@ -1006,11 +1368,11 @@ export function AdminPage() {
                     </label>
                   </div>
 
-                  <div className="flex gap-3 pt-2">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
                     <button
                       type="submit"
                       disabled={savingProduct}
-                      className="px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-60"
+                      className="w-full sm:w-auto px-6 py-3 min-h-[44px] bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] disabled:opacity-60"
                     >
                       {savingProduct
                         ? 'Saving...'
@@ -1021,7 +1383,7 @@ export function AdminPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('products')}
-                      className="px-6 py-3 border border-[#E6E0D8] text-xs font-medium text-[#5C4D44]"
+                      className="w-full sm:w-auto px-6 py-3 min-h-[44px] border border-[#E6E0D8] text-xs font-medium text-[#5C4D44]"
                     >
                       Cancel
                     </button>
@@ -1033,24 +1395,57 @@ export function AdminPage() {
             {/* 5. CATEGORIES */}
             {activeTab === 'categories' && (
               <div className="space-y-6">
-                <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
-                    Categories
-                  </h1>
+                <div className="border-b border-[#E6E0D8] pb-4 flex flex-wrap items-center justify-between gap-4">
+                  <div className="min-w-0">
+                    <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
+                      Categories ({activeCategories.length})
+                    </h1>
+                    <p className="text-xs text-[#6E6259] mt-1">
+                      {categoriesError
+                        ? `Supabase error: ${categoriesError}`
+                        : categoriesTablesReady
+                          ? `Synced with Supabase categories table (${categories.length} ${
+                              categories.length === 1 ? 'category' : 'categories'
+                            }).`
+                          : 'Preview categories (Supabase not connected).'}
+                    </p>
+                  </div>
+                  {supabaseConnected && (
+                    <button
+                      type="button"
+                      onClick={() => void refreshAdminCatalog()}
+                      disabled={loadingCatalog}
+                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[40px] border border-[#E6E0D8] text-xs text-[#5C4D44] hover:text-[#141210]"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${loadingCatalog ? 'animate-spin' : ''}`}
+                      />
+                      <span>Refresh</span>
+                    </button>
+                  )}
                 </div>
+
+                {categoriesError && (
+                  <div className="p-4 bg-[#FDF3EF] border border-[#E3B4A4] text-xs text-[#7D2E18]">
+                    <strong>Category Fetch Issue:</strong> {categoriesError}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {demoAdminCategories.map((cat) => {
-                    const count = products.filter((p) => p.category === cat.slug).length;
+                  {activeCategories.map((cat) => {
+                    const count = managedProducts.filter(
+                      (p) => p.category === cat.slug
+                    ).length;
                     return (
-                      <div key={cat.id} className="p-5 border border-[#E6E0D8] bg-[#FAF8F5]">
-                        <div className="flex justify-between items-center">
+                      <div key={cat.id} className="p-4 sm:p-5 border border-[#E6E0D8] bg-[#FAF8F5]">
+                        <div className="flex flex-wrap justify-between items-center gap-2">
                           <h2 className="text-base font-semibold text-[#141210]">{cat.name}</h2>
                           <span className="text-xs text-[#6E6259] tabular-nums">
-                            {count} products
+                            {count} {count === 1 ? 'product' : 'products'}
                           </span>
                         </div>
                         <p className="text-xs text-[#5C4D44] mt-1">{cat.description}</p>
-                        <p className="text-[11px] text-[#8E837A] mt-2">
+                        <p className="text-[11px] text-[#8E837A] mt-2 break-all">
                           Slug: /category/{cat.slug}
                         </p>
                       </div>
@@ -1064,7 +1459,7 @@ export function AdminPage() {
             {activeTab === 'inventory' && (
               <div className="space-y-6">
                 <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
                     Inventory Control
                   </h1>
                   <p className="text-xs text-[#6E6259] mt-1">
@@ -1072,7 +1467,68 @@ export function AdminPage() {
                   </p>
                 </div>
 
-                <div className="overflow-x-auto border border-[#E6E0D8]">
+                {/* Mobile Inventory Cards */}
+                <div className="md:hidden space-y-3 tabular-nums">
+                  {managedProducts.map((p) => (
+                    <div
+                      key={p.id}
+                      className="p-3.5 bg-[#FAF8F5] border border-[#E6E0D8] space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] text-[#6E6259]">{p.sku}</span>
+                        <span className="font-medium text-[#141210]">{p.stockStatus}</span>
+                      </div>
+                      <p className="text-sm font-semibold text-[#141210]">{p.name}</p>
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E6E0D8]">
+                        <span className="text-[#5C4D44]">
+                          Units: <strong className="text-[#141210]">{p.stockCount}</strong>
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setErrorMessage('');
+                              const next = Math.max(0, p.stockCount - 1);
+                              const { error } = await updateProduct({
+                                ...p,
+                                stockCount: next,
+                                stockStatus:
+                                  next === 0
+                                    ? 'Out of Stock'
+                                    : next <= 8
+                                      ? 'Low Stock'
+                                      : 'In Stock',
+                              });
+                              if (error) setErrorMessage(error);
+                            }}
+                            className="min-w-[48px] min-h-[40px] px-3 py-1.5 bg-white border border-[#E6E0D8] font-medium"
+                          >
+                            -1
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setErrorMessage('');
+                              const next = p.stockCount + 5;
+                              const { error } = await updateProduct({
+                                ...p,
+                                stockCount: next,
+                                stockStatus: next <= 8 ? 'Low Stock' : 'In Stock',
+                              });
+                              if (error) setErrorMessage(error);
+                            }}
+                            className="min-w-[48px] min-h-[40px] px-3 py-1.5 bg-white border border-[#E6E0D8] font-medium"
+                          >
+                            +5
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tablet & Desktop Inventory Table */}
+                <div className="hidden md:block overflow-x-auto border border-[#E6E0D8]">
                   <table className="w-full text-left text-xs tabular-nums">
                     <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
                       <tr>
@@ -1084,7 +1540,7 @@ export function AdminPage() {
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#F0EBE4]">
-                      {products.map((p) => (
+                      {managedProducts.map((p) => (
                         <tr key={p.id}>
                           <td className="py-3 px-4 text-[#6E6259]">{p.sku}</td>
                           <td className="py-3 px-4 font-medium">{p.name}</td>
@@ -1093,9 +1549,10 @@ export function AdminPage() {
                           <td className="py-3 px-4 text-right space-x-2">
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={async () => {
+                                setErrorMessage('');
                                 const next = Math.max(0, p.stockCount - 1);
-                                void updateProduct({
+                                const { error } = await updateProduct({
                                   ...p,
                                   stockCount: next,
                                   stockStatus:
@@ -1105,6 +1562,7 @@ export function AdminPage() {
                                         ? 'Low Stock'
                                         : 'In Stock',
                                 });
+                                if (error) setErrorMessage(error);
                               }}
                               className="px-2.5 py-1 border border-[#E6E0D8]"
                             >
@@ -1112,13 +1570,15 @@ export function AdminPage() {
                             </button>
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={async () => {
+                                setErrorMessage('');
                                 const next = p.stockCount + 5;
-                                void updateProduct({
+                                const { error } = await updateProduct({
                                   ...p,
                                   stockCount: next,
                                   stockStatus: next <= 8 ? 'Low Stock' : 'In Stock',
                                 });
+                                if (error) setErrorMessage(error);
                               }}
                               className="px-2.5 py-1 border border-[#E6E0D8]"
                             >
@@ -1137,7 +1597,7 @@ export function AdminPage() {
             {activeTab === 'orders' && (
               <div className="space-y-6">
                 <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
                     Website Orders {ordersSource === 'demo' ? '(Sample Preview)' : ''}
                   </h1>
                   <p className="text-xs text-[#6E6259] mt-1">
@@ -1147,7 +1607,118 @@ export function AdminPage() {
                   </p>
                 </div>
 
-                <div className="overflow-x-auto border border-[#E6E0D8]">
+                {/* Mobile Orders Fulfillment Cards */}
+                <div className="md:hidden space-y-3 tabular-nums">
+                  {orders.map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="p-3.5 bg-[#FAF8F5] border border-[#E6E0D8] space-y-2.5 text-xs"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-semibold text-[#141210]">{ord.orderNumber}</p>
+                          <p className="text-[11px] text-[#6E6259]">{ord.createdAt}</p>
+                        </div>
+                        <p className="font-semibold text-[#141210]">
+                          {formatINR(ord.totalAmount)} ({ord.itemsCount})
+                        </p>
+                      </div>
+
+                      <div className="text-[#5C4D44]">
+                        <p className="font-medium text-[#141210]">{ord.customerName}</p>
+                        <p className="text-[11px]">
+                          {ord.city} · {ord.mobile}
+                        </p>
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E6259]">
+                        <span className="capitalize">Payment: {ord.paymentStatus}</span>
+                        {ord.razorpayPaymentId && (
+                          <span className="break-all">ID: {ord.razorpayPaymentId}</span>
+                        )}
+                      </div>
+
+                      <div className="pt-2 border-t border-[#E6E0D8] space-y-2.5">
+                        {editingOrderId === ord.id ? (
+                          <div className="space-y-2">
+                            <select
+                              value={orderStatusDraft}
+                              onChange={(e) =>
+                                setOrderStatusDraft(e.target.value as OrderStatus)
+                              }
+                              className="w-full px-3 py-2 min-h-[40px] border border-[#E6E0D8] bg-white text-xs"
+                            >
+                              {ORDER_STATUS_OPTIONS.map((st) => (
+                                <option key={st} value={st}>
+                                  {st.replace('_', ' ')}
+                                </option>
+                              ))}
+                            </select>
+                            <input
+                              type="text"
+                              value={courierDraft}
+                              onChange={(e) => setCourierDraft(e.target.value)}
+                              placeholder="Courier name"
+                              className="w-full px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-xs"
+                            />
+                            <input
+                              type="text"
+                              value={trackingDraft}
+                              onChange={(e) => setTrackingDraft(e.target.value)}
+                              placeholder="Tracking number"
+                              className="w-full px-3 py-2 min-h-[40px] bg-white border border-[#E6E0D8] text-xs"
+                            />
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                disabled={savingOrder}
+                                onClick={() => void handleSaveOrderUpdate(ord.id)}
+                                className="min-h-[40px] px-3 py-2 bg-[#231917] text-white text-xs font-medium"
+                              >
+                                {savingOrder ? 'Saving...' : 'Save'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditingOrderId(null)}
+                                className="min-h-[40px] px-3 py-2 bg-white border border-[#E6E0D8] text-xs font-medium"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="font-medium capitalize text-[#141210]">
+                                {ord.status.replace('_', ' ')}
+                              </p>
+                              {ord.trackingNumber && (
+                                <p className="text-[11px] text-[#6E6259] break-all">
+                                  {ord.courierName || 'Courier'}: {ord.trackingNumber}
+                                </p>
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setEditingOrderId(ord.id);
+                                setOrderStatusDraft(ord.status);
+                                setCourierDraft(ord.courierName || '');
+                                setTrackingDraft(ord.trackingNumber || '');
+                              }}
+                              className="min-h-[40px] px-3 py-2 bg-white border border-[#E6E0D8] hover:border-[#231917] text-xs font-medium"
+                            >
+                              Update Tracking
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tablet & Desktop Orders Table */}
+                <div className="hidden md:block overflow-x-auto border border-[#E6E0D8]">
                   <table className="w-full text-left text-xs tabular-nums">
                     <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
                       <tr>
@@ -1270,12 +1841,37 @@ export function AdminPage() {
             {activeTab === 'customers' && (
               <div className="space-y-6">
                 <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
                     Customers {customersSource === 'demo' ? '(Sample Preview)' : ''}
                   </h1>
                 </div>
 
-                <div className="overflow-x-auto border border-[#E6E0D8]">
+                {/* Mobile Customers Card List */}
+                <div className="md:hidden space-y-3 tabular-nums">
+                  {customers.map((cust) => (
+                    <div
+                      key={cust.id}
+                      className="p-3.5 bg-[#FAF8F5] border border-[#E6E0D8] space-y-1.5 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-semibold text-[#141210]">{cust.name}</span>
+                        <span className="font-semibold text-[#141210]">
+                          {formatINR(cust.totalSpent)}
+                        </span>
+                      </div>
+                      <p className="text-[#6E6259] break-all">{cust.email || '—'}</p>
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#5C4D44] pt-1 border-t border-[#E6E0D8]">
+                        <span>
+                          {cust.city} · {cust.ordersCount} orders
+                        </span>
+                        <span className="text-[#6E6259]">Last: {cust.lastOrderDate}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Tablet & Desktop Customers Table */}
+                <div className="hidden md:block overflow-x-auto border border-[#E6E0D8]">
                   <table className="w-full text-left text-xs tabular-nums">
                     <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-[#6E6259] uppercase">
                       <tr>
@@ -1310,7 +1906,7 @@ export function AdminPage() {
             {activeTab === 'settings' && (
               <div className="space-y-6 max-w-2xl">
                 <div className="border-b border-[#E6E0D8] pb-4">
-                  <h1 className="font-editorial text-3xl font-medium text-[#141210]">
+                  <h1 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210]">
                     Store Settings &amp; Integrations
                   </h1>
                   <p className="text-xs text-[#6E6259] mt-1">
@@ -1319,15 +1915,15 @@ export function AdminPage() {
                 </div>
 
                 <dl className="divide-y divide-[#E6E0D8] border border-[#E6E0D8] text-sm">
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Brand Name</dt>
                     <dd className="font-semibold text-[#141210]">{siteConfig.brandName}</dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Tagline</dt>
                     <dd className="font-medium text-[#141210]">{siteConfig.tagline}</dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">
                       WhatsApp Customer Support Number
                       <span className="block text-[11px] text-[#8E837A]">
@@ -1338,29 +1934,31 @@ export function AdminPage() {
                       {siteConfig.whatsapp.displayNumber}
                     </dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Support Email</dt>
-                    <dd className="font-medium text-[#141210]">{siteConfig.contact.supportEmail}</dd>
+                    <dd className="font-medium text-[#141210] break-all sm:break-normal">
+                      {siteConfig.contact.supportEmail}
+                    </dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Razorpay Server Keys</dt>
                     <dd className="font-semibold text-[#141210]">
                       {gatewayStatus?.razorpayConfigured ? 'Configured' : 'Pending Secrets'}
                     </dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Supabase Service Role Key</dt>
                     <dd className="font-semibold text-[#141210]">
                       {gatewayStatus?.serverSupabaseConfigured ? 'Configured' : 'Pending Secrets'}
                     </dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Free Shipping Threshold</dt>
                     <dd className="font-semibold text-[#141210] tabular-nums">
                       {formatINR(siteConfig.shipping.freeShippingThreshold)}
                     </dd>
                   </div>
-                  <div className="p-4 flex justify-between gap-4">
+                  <div className="p-4 flex flex-col sm:flex-row sm:justify-between sm:items-center gap-1 sm:gap-4">
                     <dt className="text-[#6E6259]">Standard Shipping Fee</dt>
                     <dd className="font-semibold text-[#141210] tabular-nums">
                       {formatINR(siteConfig.shipping.standardShippingFee)}

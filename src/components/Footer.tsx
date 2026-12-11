@@ -8,12 +8,12 @@ export function Footer() {
     <footer className="bg-[#F5F2EE] border-t border-[#E6E0D8] text-[#141210]">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
         {/* Top Support & Policy Structure inspired by screenshot */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-[#E6E0D8]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 sm:gap-10 pb-10 sm:pb-12 border-b border-[#E6E0D8]">
           {/* Col 1: Order & Contact Support */}
           <div className="space-y-6">
             <div>
-              <div className="flex items-start justify-between gap-4">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
                   <h3 className="text-sm font-medium text-[#141210]">Order Support</h3>
                   <p className="text-xs text-[#3C6E47] mt-1">{siteConfig.contact.businessHours}</p>
                 </div>
@@ -34,7 +34,7 @@ export function Footer() {
               <p className="text-xs text-[#3C6E47] mt-1">{siteConfig.contact.responseWindow}</p>
               <a
                 href={`mailto:${siteConfig.contact.supportEmail}`}
-                className="inline-block mt-2.5 px-3.5 py-2 bg-white border border-[#E6E0D8] hover:border-[#231917] text-xs text-[#5C4D44] hover:text-[#141210] transition-colors"
+                className="inline-block max-w-full break-all sm:break-normal mt-2.5 px-3.5 py-2 bg-white border border-[#E6E0D8] hover:border-[#231917] text-xs text-[#5C4D44] hover:text-[#141210] transition-colors"
               >
                 {siteConfig.contact.supportEmail}
               </a>
@@ -43,8 +43,8 @@ export function Footer() {
 
           {/* Col 2: Returns, Exchanges & Care */}
           <div className="space-y-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="min-w-0">
                 <h3 className="text-sm font-medium text-[#141210]">Return / Exchange Request</h3>
                 <Link
                   to="/return-policy"
@@ -178,7 +178,7 @@ export function Footer() {
             </p>
           </div>
 
-          <div className="flex items-center gap-5 shrink-0">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <Link to="/account" className="hover:text-[#141210] transition-colors">
               Account
             </Link>

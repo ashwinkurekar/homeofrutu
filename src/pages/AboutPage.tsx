@@ -14,12 +14,12 @@ export function AboutPage() {
 
       {/* Header Banner */}
       <section className="bg-[#FAF8F5] border-b border-[#E6E0D8]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
           <div className="lg:col-span-6">
             <p className="text-[11px] uppercase tracking-[0.2em] text-[#8C5A3C] font-semibold">
               Our Brand Story · {siteConfig.tagline}
             </p>
-            <h1 className="font-editorial text-4xl sm:text-5xl lg:text-6xl font-medium text-[#141210] mt-3 leading-[1.08] text-balance">
+            <h1 className="font-editorial text-3xl sm:text-5xl lg:text-6xl font-medium text-[#141210] mt-3 leading-[1.08] text-balance">
               Introducing {siteConfig.brandName}
             </h1>
             <p className="text-base text-[#5C4D44] mt-5 leading-relaxed">
@@ -72,8 +72,8 @@ export function AboutPage() {
 
       {/* Editorial Visual Split + Quality Commitment */}
       <section className="bg-[#FAF8F5] border-y border-[#E6E0D8]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3 sm:gap-4">
             <div className="aspect-[3/4] overflow-hidden bg-white border border-[#E6E0D8]">
               <img
                 src={CATEGORY_IMAGES.kurtis}
@@ -82,7 +82,7 @@ export function AboutPage() {
                 className="w-full h-full object-cover object-top"
               />
             </div>
-            <div className="aspect-[3/4] overflow-hidden bg-white border border-[#E6E0D8] mt-8">
+            <div className="aspect-[3/4] overflow-hidden bg-white border border-[#E6E0D8] mt-4 sm:mt-8">
               <img
                 src={CATEGORY_IMAGES.accessories}
                 alt="Structured canvas and leather-trimmed tote bag"
@@ -135,17 +135,17 @@ export function AboutPage() {
               ))}
             </ul>
 
-            <div className="pt-4 flex flex-wrap gap-4">
+            <div className="pt-4 flex flex-col sm:flex-row flex-wrap gap-3 sm:gap-4">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-7 py-3.5 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
               >
                 <span>Explore Collection</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 shrink-0" />
               </Link>
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 px-7 py-3.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white transition-colors"
+                className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-7 py-3.5 border border-[#231917] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-white transition-colors"
               >
                 <span>Visit &amp; Contact Studio</span>
               </Link>

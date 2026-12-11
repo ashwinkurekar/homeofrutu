@@ -65,36 +65,36 @@ export function HomePage() {
       />
 
       {/* A. HERO CAMPAIGN SECTION */}
-      <section className="relative w-full min-h-[540px] lg:min-h-[640px] flex items-end overflow-hidden bg-[#231917]">
+      <section className="relative w-full min-h-[440px] sm:min-h-[540px] lg:min-h-[640px] flex items-end overflow-hidden bg-[#231917]">
         <img
           src={HERO_CAMPAIGN_IMAGE}
           alt={`${siteConfig.brandName} — Contemporary Linen & Cotton Collection`}
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/35 to-black/15" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-black/15" />
 
-        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 text-white">
-          <p className="text-xs uppercase tracking-[0.24em] text-white/85 font-medium">
+        <div className="relative z-10 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-20 text-white">
+          <p className="text-[11px] sm:text-xs uppercase tracking-[0.2em] sm:tracking-[0.24em] text-white/85 font-medium">
             {siteConfig.brandName} · {siteConfig.tagline}
           </p>
-          <h1 className="font-editorial text-4xl sm:text-6xl lg:text-[64px] font-medium leading-[1.05] mt-3 max-w-2xl text-balance">
+          <h1 className="font-editorial text-3xl min-[375px]:text-4xl sm:text-6xl lg:text-[64px] font-medium leading-[1.08] sm:leading-[1.05] mt-2.5 sm:mt-3 max-w-2xl text-balance">
             HOUSE OF RUTU — Quiet Form, Everyday Grace
           </h1>
-          <p className="text-sm sm:text-base text-white/85 mt-4 max-w-xl leading-relaxed">
+          <p className="text-sm sm:text-base text-white/85 mt-3 sm:mt-4 max-w-xl leading-relaxed">
             Your Style, Your Story. Thoughtfully tailored kurtis, stonewashed linen co-ord sets, and fluid dresses crafted in natural breathable textiles.
           </p>
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3 sm:gap-4">
             <Link
               to="/shop"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 bg-white text-[#141210] text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#FAF8F5] transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 bg-white text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] hover:bg-[#FAF8F5] transition-colors"
             >
               <span>Shop Now</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               to="/new-arrivals"
-              className="inline-flex items-center gap-2.5 px-7 py-3.5 border border-white/75 text-white text-xs font-semibold uppercase tracking-[0.16em] hover:bg-white/15 transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-5 sm:px-7 py-3 sm:py-3.5 border border-white/75 text-white text-xs font-semibold uppercase tracking-[0.14em] sm:tracking-[0.16em] hover:bg-white/15 transition-colors"
             >
               <span>Explore Collection</span>
             </Link>
@@ -103,8 +103,8 @@ export function HomePage() {
       </section>
 
       {/* B. SHOP BY CATEGORY */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
               Curated Wardrobe
@@ -122,12 +122,12 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-5">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5 sm:gap-5">
           {CATEGORY_METADATA.map((cat) => (
             <Link
               key={cat.slug}
               to={`/category/${cat.slug}`}
-              className="group block"
+              className="group block min-w-0"
             >
               <div className="aspect-[3/4] w-full overflow-hidden bg-[#F5F1EB]">
                 <img
@@ -137,7 +137,7 @@ export function HomePage() {
                   className="w-full h-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
                 />
               </div>
-              <div className="pt-3">
+              <div className="pt-2.5 sm:pt-3">
                 <h3 className="text-sm font-medium text-[#141210] group-hover:text-[#8C5A3C] transition-colors">
                   {cat.label}
                 </h3>
@@ -152,8 +152,8 @@ export function HomePage() {
 
       {/* C. NEW ARRIVALS */}
       <section className="bg-[#FAF8F5] border-y border-[#E6E0D8]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
             <div>
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
                 Season Drop
@@ -171,7 +171,7 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-7 sm:gap-6 lg:gap-8">
             {newArrivals.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
@@ -180,35 +180,35 @@ export function HomePage() {
       </section>
 
       {/* E. TRENDING COLLECTION BANNER */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
         <div className="grid grid-cols-1 lg:grid-cols-12 bg-[#F3EFEA] border border-[#E6E0D8] items-stretch">
-          <div className="lg:col-span-6 p-8 sm:p-12 lg:p-16 flex flex-col justify-center">
+          <div className="lg:col-span-6 p-6 sm:p-12 lg:p-16 flex flex-col justify-center">
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#8C5A3C] font-semibold">
               Trending Collection
             </p>
-            <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-3 leading-tight text-balance">
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl font-medium text-[#141210] mt-3 leading-tight text-balance">
               The Stonewashed Linen Edit
             </h2>
             <p className="text-sm sm:text-base text-[#5C4D44] mt-4 leading-relaxed max-w-lg">
               Cut for warm mornings and slow evenings. Explore our matched co-ord sets, pleated black maxis, and structured canvas carryalls designed at {siteConfig.brandName}.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
+            <div className="mt-7 sm:mt-8 flex flex-wrap gap-3 sm:gap-4">
               <Link
                 to="/category/co-ord-sets"
-                className="px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+                className="px-5 sm:px-6 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
               >
                 Shop Co-ord Sets
               </Link>
               <Link
                 to="/best-sellers"
-                className="px-6 py-3 border border-[#231917] text-[#231917] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#231917] hover:text-white transition-colors"
+                className="px-5 sm:px-6 py-3 border border-[#231917] text-[#231917] text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#231917] hover:text-white transition-colors"
               >
                 Most Wanted
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-6 min-h-[340px] lg:min-h-[460px] overflow-hidden">
+          <div className="lg:col-span-6 aspect-[4/3] sm:aspect-[16/10] lg:aspect-auto lg:min-h-[460px] overflow-hidden">
             <img
               src={CATEGORY_IMAGES['co-ord-sets']}
               alt="The Stonewashed Linen Edit — HOUSE OF RUTU"
@@ -220,8 +220,8 @@ export function HomePage() {
       </section>
 
       {/* D. BEST SELLERS */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
               Most Wanted
@@ -239,7 +239,7 @@ export function HomePage() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-7 sm:gap-6 lg:gap-8">
           {bestSellers.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -248,11 +248,11 @@ export function HomePage() {
 
       {/* F. PROMOTIONAL SECTION */}
       <section className="bg-[#FAF8F5] border-y border-[#E6E0D8]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
             <Link
               to="/new-arrivals"
-              className="group p-8 bg-white border border-[#E6E0D8] hover:border-[#231917] transition-colors flex flex-col justify-between min-h-[200px]"
+              className="group p-6 sm:p-8 bg-white border border-[#E6E0D8] hover:border-[#231917] transition-colors flex flex-col justify-between min-h-[180px] sm:min-h-[200px]"
             >
               <div>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#8C5A3C] font-semibold">
@@ -273,7 +273,7 @@ export function HomePage() {
 
             <Link
               to="/shop?sort=price-asc"
-              className="group p-8 bg-[#231917] text-white flex flex-col justify-between min-h-[200px]"
+              className="group p-6 sm:p-8 bg-[#231917] text-white flex flex-col justify-between min-h-[180px] sm:min-h-[200px]"
             >
               <div>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-white/75 font-semibold">
@@ -294,7 +294,7 @@ export function HomePage() {
 
             <Link
               to="/category/tops"
-              className="group p-8 bg-white border border-[#E6E0D8] hover:border-[#231917] transition-colors flex flex-col justify-between min-h-[200px]"
+              className="group p-6 sm:p-8 bg-white border border-[#E6E0D8] hover:border-[#231917] transition-colors flex flex-col justify-between min-h-[180px] sm:min-h-[200px]"
             >
               <div>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#8C5A3C] font-semibold">
@@ -317,7 +317,7 @@ export function HomePage() {
       </section>
 
       {/* G. BRAND INTRODUCTION */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 border-b border-[#E6E0D8]">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20 border-b border-[#E6E0D8]">
         <div className="max-w-3xl mx-auto text-center">
           <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
             Our Philosophy · {siteConfig.tagline}
@@ -325,7 +325,7 @@ export function HomePage() {
           <h2 className="font-editorial text-3xl sm:text-5xl font-medium text-[#141210] mt-2 text-balance">
             About {siteConfig.brandName}
           </h2>
-          <p className="text-sm sm:text-base text-[#5C4D44] mt-5 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#5C4D44] mt-4 sm:mt-5 leading-relaxed">
             Born from a love for honest Indian textiles and calm architectural proportions,{' '}
             <strong className="text-[#141210]">{siteConfig.brandName}</strong> designs small-batch clothing that feels effortless from morning errands to evening gatherings. Every piece is cut in breathable cottons, washed linens, and tactile blends—supported by seamless website checkout and personal WhatsApp customer assistance.
           </p>
@@ -340,8 +340,8 @@ export function HomePage() {
       </section>
 
       {/* H. SAMPLE CUSTOMER TESTIMONIALS */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-8 sm:mb-10">
           <div>
             <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
               Sample Testimonials (For Demonstration Only)
@@ -355,11 +355,11 @@ export function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
           {SAMPLE_TESTIMONIALS.map((item) => (
             <blockquote
               key={item.author}
-              className="p-7 bg-[#FAF8F5] border border-[#E6E0D8] flex flex-col justify-between"
+              className="p-6 sm:p-7 bg-[#FAF8F5] border border-[#E6E0D8] flex flex-col justify-between"
             >
               <p className="text-sm text-[#3B302B] leading-relaxed">
                 &ldquo;{item.quote}&rdquo;
@@ -377,7 +377,7 @@ export function HomePage() {
 
       {/* I. NEWSLETTER SECTION */}
       <section className="bg-[#231917] text-white">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
           <div className="max-w-xl mx-auto text-center">
             <p className="text-[11px] uppercase tracking-[0.2em] text-white/70">
               {siteConfig.brandName} Journal
@@ -406,7 +406,7 @@ export function HomePage() {
                   if (newsletterError) setNewsletterError('');
                 }}
                 placeholder="Enter your email address"
-                className="flex-1 px-4 py-3.5 bg-white/10 border border-white/25 text-white placeholder:text-white/60 text-sm focus:outline-none focus:border-white"
+                className="flex-1 min-w-0 px-4 py-3.5 bg-white/10 border border-white/25 text-white placeholder:text-white/60 text-sm focus:outline-none focus:border-white"
               />
               <button
                 type="submit"

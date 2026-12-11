@@ -136,11 +136,11 @@ export function ProductDetailPage() {
       </nav>
 
       {/* Main Product Module */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-16 lg:pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 sm:pb-16 lg:pb-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-14 items-start">
           {/* Left: Gallery with Thumbnails */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-4">
-            <div className="order-2 sm:order-1 grid grid-cols-3 sm:grid-cols-1 gap-3">
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-3 sm:gap-4 min-w-0">
+            <div className="order-2 sm:order-1 grid grid-cols-3 sm:grid-cols-1 gap-2.5 sm:gap-3">
               {GALLERY_VIEWS.map((view) => (
                 <button
                   key={view.mode}
@@ -184,9 +184,9 @@ export function ProductDetailPage() {
           </div>
 
           {/* Right: Purchase Module */}
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-5 sm:space-y-6 min-w-0">
             <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[#6E6259]">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6E6259]">
                 <span className="uppercase tracking-[0.14em]">{product.categoryLabel}</span>
                 <span aria-hidden="true">·</span>
                 <span className="tabular-nums">SKU: {product.sku}</span>
@@ -216,17 +216,17 @@ export function ProductDetailPage() {
               </div>
 
               {/* Price */}
-              <div className="mt-4 flex items-baseline gap-3 tabular-nums">
-                <span className="text-2xl font-semibold text-[#141210]">
+              <div className="mt-4 flex flex-wrap items-baseline gap-2.5 sm:gap-3 tabular-nums">
+                <span className="text-xl sm:text-2xl font-semibold text-[#141210]">
                   {formatINR(product.price)}
                 </span>
                 {product.originalPrice && product.originalPrice > product.price && (
                   <>
-                    <span className="text-base text-[#8E837A] line-through">
+                    <span className="text-sm sm:text-base text-[#8E837A] line-through">
                       {formatINR(product.originalPrice)}
                     </span>
                     {product.discountPercent && (
-                      <span className="text-sm font-medium text-[#8C5A3C]">
+                      <span className="text-xs sm:text-sm font-medium text-[#8C5A3C]">
                         Save {product.discountPercent}%
                       </span>
                     )}
@@ -253,7 +253,7 @@ export function ProductDetailPage() {
                   </span>
                 </span>
               </div>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-2.5 sm:gap-3">
                 {product.colors.map((col) => {
                   const active = selectedColor?.name === col.name;
                   return (
@@ -264,14 +264,14 @@ export function ProductDetailPage() {
                         setSelectedColor(col);
                         setValidationError('');
                       }}
-                      className={`inline-flex items-center gap-2.5 px-3.5 py-2 border text-xs transition-colors ${
+                      className={`inline-flex items-center gap-2.5 px-3.5 py-2 min-h-[42px] border text-xs transition-colors ${
                         active
                           ? 'border-[#231917] bg-[#FAF8F5] font-semibold text-[#141210]'
                           : 'border-[#E6E0D8] text-[#5C4D44] hover:border-[#231917]'
                       }`}
                     >
                       <span
-                        className="w-4 h-4 border border-[#C5BBB0]"
+                        className="w-4 h-4 border border-[#C5BBB0] shrink-0"
                         style={{ backgroundColor: col.hex }}
                       />
                       <span>{col.name}</span>
@@ -283,7 +283,7 @@ export function ProductDetailPage() {
 
             {/* Size Selector + Size Guide */}
             <div>
-              <div className="flex items-center justify-between mb-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
                 <span className="text-xs font-semibold uppercase tracking-[0.14em] text-[#231917]">
                   Select Size:{' '}
                   <span className="font-normal normal-case tracking-normal text-[#5C4D44]">
@@ -299,7 +299,7 @@ export function ProductDetailPage() {
                   <span>Size Guide</span>
                 </button>
               </div>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2 sm:gap-2.5">
                 {product.sizes.map((size) => {
                   const active = selectedSize === size;
                   return (
@@ -310,7 +310,7 @@ export function ProductDetailPage() {
                         setSelectedSize(size);
                         setValidationError('');
                       }}
-                      className={`min-w-[48px] px-4 py-2.5 border text-xs font-medium transition-colors ${
+                      className={`min-w-[46px] min-h-[42px] px-3.5 sm:px-4 py-2 border text-xs font-medium transition-colors ${
                         active
                           ? 'border-[#231917] bg-[#231917] text-white'
                           : 'border-[#E6E0D8] text-[#141210] hover:border-[#231917]'
@@ -363,20 +363,20 @@ export function ProductDetailPage() {
 
             {/* Action Buttons: Website Cart & Checkout + WhatsApp Enquiry Support */}
             <div className="space-y-3 pt-1">
-              <div className="flex gap-3">
+              <div className="flex gap-2.5 sm:gap-3">
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  className="flex-1 inline-flex items-center justify-center gap-2 py-4 px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
+                  className="flex-1 min-h-[48px] inline-flex items-center justify-center gap-2 py-3.5 sm:py-4 px-4 sm:px-6 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] hover:bg-[#3A2B27] transition-colors"
                 >
                   {addedFeedback ? (
                     <>
-                      <Check className="w-4 h-4" />
+                      <Check className="w-4 h-4 shrink-0" />
                       <span>Added to Bag</span>
                     </>
                   ) : (
                     <>
-                      <ShoppingBag className="w-4 h-4" />
+                      <ShoppingBag className="w-4 h-4 shrink-0" />
                       <span>Add to Cart</span>
                     </>
                   )}
@@ -386,7 +386,7 @@ export function ProductDetailPage() {
                   type="button"
                   onClick={() => toggleWishlist(product.id)}
                   aria-label={wishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-                  className={`px-4 border flex items-center justify-center gap-2 text-xs font-medium transition-colors ${
+                  className={`min-w-[48px] min-h-[48px] px-3.5 sm:px-4 border flex items-center justify-center gap-2 text-xs font-medium transition-colors shrink-0 ${
                     wishlisted
                       ? 'border-[#231917] bg-[#FAF8F5] text-[#231917]'
                       : 'border-[#E6E0D8] text-[#141210] hover:border-[#231917]'
@@ -402,7 +402,7 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleBuyNowCheckout}
-                className="w-full py-4 px-6 border border-[#231917] bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141210] text-xs font-semibold uppercase tracking-[0.14em] transition-colors"
+                className="w-full min-h-[48px] py-3.5 sm:py-4 px-4 sm:px-6 border border-[#231917] bg-[#FAF8F5] hover:bg-[#F3EFEA] text-[#141210] text-xs font-semibold uppercase tracking-[0.12em] sm:tracking-[0.14em] transition-colors text-center"
               >
                 Buy Now — Proceed to Checkout
               </button>
@@ -411,10 +411,12 @@ export function ProductDetailPage() {
                 href={enquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 border border-[#E6E0D8] hover:border-[#231917] text-[#5C4D44] hover:text-[#141210] text-xs font-medium transition-colors"
+                className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-3 px-4 border border-[#E6E0D8] hover:border-[#231917] text-[#5C4D44] hover:text-[#141210] text-xs font-medium transition-colors text-center"
               >
-                <MessageCircle className="w-4 h-4" />
-                <span>Product Enquiry on WhatsApp ({siteConfig.whatsapp.displayNumber})</span>
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                <span className="leading-snug">
+                  Product Enquiry on WhatsApp ({siteConfig.whatsapp.displayNumber})
+                </span>
               </a>
             </div>
 
@@ -439,13 +441,13 @@ export function ProductDetailPage() {
 
       {/* Related Products */}
       <section className="bg-[#FAF8F5] border-t border-[#E6E0D8]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-16">
-          <div className="flex items-end justify-between mb-8">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+          <div className="flex flex-wrap items-end justify-between gap-3 mb-7 sm:mb-8">
             <div>
               <p className="text-[11px] uppercase tracking-[0.18em] text-[#6E6259]">
                 Pair With
               </p>
-              <h2 className="font-editorial text-3xl font-medium text-[#141210] mt-1">
+              <h2 className="font-editorial text-2xl sm:text-3xl font-medium text-[#141210] mt-1">
                 You May Also Like
               </h2>
             </div>
@@ -457,7 +459,7 @@ export function ProductDetailPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 lg:gap-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3.5 gap-y-7 sm:gap-6 lg:gap-8">
             {related.map((item) => (
               <ProductCard key={item.id} product={item} />
             ))}
@@ -467,17 +469,17 @@ export function ProductDetailPage() {
 
       {/* Quick Size Guide Modal */}
       {sizeGuideOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
-          <div className="bg-white max-w-xl w-full p-6 sm:p-8 border border-[#E6E0D8] shadow-2xl">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
-              <h2 className="font-editorial text-2xl font-medium text-[#141210]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/50">
+          <div className="bg-white max-w-xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-8 border border-[#E6E0D8] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[#E6E0D8]">
+              <h2 className="font-editorial text-xl sm:text-2xl font-medium text-[#141210]">
                 {siteConfig.brandName} — Size Guide (Inches)
               </h2>
               <button
                 type="button"
                 onClick={() => setSizeGuideOpen(false)}
                 aria-label="Close size guide"
-                className="p-1.5 text-[#5C4D44] hover:text-[#141210]"
+                className="w-10 h-10 flex items-center justify-center text-[#5C4D44] hover:text-[#141210] shrink-0 -mr-1"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -511,7 +513,7 @@ export function ProductDetailPage() {
                 </tbody>
               </table>
             </div>
-            <div className="mt-5 flex justify-between items-center text-xs text-[#6E6259]">
+            <div className="mt-5 flex flex-wrap justify-between items-center gap-3 text-xs text-[#6E6259]">
               <Link to="/size-guide" className="underline text-[#231917]">
                 Open Full Size &amp; Measuring Guide
               </Link>

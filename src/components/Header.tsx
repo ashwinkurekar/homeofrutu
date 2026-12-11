@@ -236,28 +236,28 @@ export function Header() {
       className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-[#E6E0D8]"
       onMouseLeave={handleMenuMouseLeave}
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1440px] mx-auto px-2.5 min-[375px]:px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Zone 1: Menu Trigger + Brand Wordmark */}
-        <div className="flex items-center gap-3.5 shrink-0">
+        <div className="flex items-center gap-1.5 min-[375px]:gap-2.5 sm:gap-3.5 min-w-0 shrink-0">
           <button
             type="button"
             onClick={handleMenuButtonClick}
             onMouseEnter={handleMenuMouseEnter}
             aria-expanded={isMegaMenuOpen || isMobileDrawerOpen}
             aria-label={isMegaMenuOpen || isMobileDrawerOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-[#231917] text-white text-xs font-medium tracking-wide rounded-full hover:bg-[#3A2B27] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center justify-center gap-2 w-9 h-9 min-[400px]:w-auto min-[400px]:h-auto min-[400px]:px-3.5 min-[400px]:py-2 bg-[#231917] text-white text-xs font-medium tracking-wide rounded-full hover:bg-[#3A2B27] transition-colors whitespace-nowrap shrink-0"
           >
             {isMegaMenuOpen || isMobileDrawerOpen ? (
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4 min-[400px]:w-3.5 min-[400px]:h-3.5" />
             ) : (
-              <Menu className="w-3.5 h-3.5" />
+              <Menu className="w-4 h-4 min-[400px]:w-3.5 min-[400px]:h-3.5" />
             )}
-            <span>Menu</span>
+            <span className="hidden min-[400px]:inline">Menu</span>
           </button>
 
           <Link
             to="/"
-            className="font-editorial text-xl sm:text-2xl font-semibold tracking-[0.06em] text-[#231917] whitespace-nowrap shrink-0 uppercase"
+            className="font-editorial text-[14px] min-[360px]:text-[16px] min-[400px]:text-lg sm:text-2xl font-semibold tracking-[0.03em] sm:tracking-[0.06em] text-[#231917] whitespace-nowrap shrink-0 uppercase"
           >
             {siteConfig.brandName}
           </Link>
@@ -287,7 +287,7 @@ export function Header() {
         </nav>
 
         {/* Zone 3: Search, Wishlist, Account, Cart */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-0.5 min-[375px]:gap-1 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={() => {
@@ -295,19 +295,19 @@ export function Header() {
               setIsMegaMenuOpen(false);
             }}
             aria-label="Search products"
-            className="w-10 h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
+            className="w-8 h-10 min-[375px]:w-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
           >
-            <Search className="w-[18px] h-[18px]" />
+            <Search className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />
           </button>
 
           <Link
             to="/wishlist"
             aria-label={`Wishlist (${wishlistCount} saved items)`}
-            className="relative w-10 h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
+            className="relative w-8 h-10 min-[375px]:w-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
           >
-            <Heart className="w-[18px] h-[18px]" />
+            <Heart className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />
             {wishlistCount > 0 && (
-              <span className="absolute top-1.5 right-1 min-w-[16px] h-4 px-1 bg-[#231917] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
+              <span className="absolute top-1.5 right-0.5 sm:right-1 min-w-[15px] h-4 px-1 bg-[#231917] text-white text-[10px] font-semibold flex items-center justify-center tabular-nums">
                 {wishlistCount}
               </span>
             )}
@@ -316,18 +316,18 @@ export function Header() {
           <Link
             to="/account"
             aria-label="Customer account"
-            className="w-10 h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
+            className="w-8 h-10 min-[375px]:w-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
           >
-            <User className="w-[18px] h-[18px]" />
+            <User className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" />
           </Link>
 
           <button
             type="button"
             onClick={openDrawer}
             aria-label={`Shopping cart with ${itemCount} items`}
-            className="inline-flex items-center gap-2 px-3 py-2 border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
           >
-            <ShoppingBag className="w-4 h-4" />
+            <ShoppingBag className="w-4 h-4 shrink-0" />
             <span className="hidden sm:inline">Cart</span>
             <span className="text-[#E6E0D8] hidden sm:inline">|</span>
             <span className="tabular-nums font-semibold">{itemCount}</span>
@@ -399,21 +399,21 @@ export function Header() {
 
       {/* Search Overlay */}
       {isSearchOpen && (
-        <div className="absolute left-0 right-0 top-16 bg-white border-b border-[#E6E0D8] shadow-[0_20px_40px_-15px_rgba(20,18,16,0.14)] z-50">
-          <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-6">
-            <form onSubmit={handleSearchSubmit} className="flex items-center gap-3 border-b border-[#231917] pb-2">
-              <Search className="w-5 h-5 text-[#6E6259] shrink-0" />
+        <div className="absolute left-0 right-0 top-16 bg-white border-b border-[#E6E0D8] shadow-[0_20px_40px_-15px_rgba(20,18,16,0.14)] z-50 max-h-[80vh] overflow-y-auto">
+          <div className="max-w-[960px] mx-auto px-4 sm:px-6 py-5 sm:py-6">
+            <form onSubmit={handleSearchSubmit} className="flex items-center gap-2 sm:gap-3 border-b border-[#231917] pb-2">
+              <Search className="w-4 h-4 sm:w-5 sm:h-5 text-[#6E6259] shrink-0" />
               <input
                 ref={searchInputRef}
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search kurtis, linen co-ords, maxi dresses, tote bags..."
-                className="w-full bg-transparent text-base text-[#141210] placeholder:text-[#8E837A] focus:outline-none"
+                placeholder="Search kurtis, linen co-ords, dresses..."
+                className="flex-1 min-w-0 bg-transparent text-sm sm:text-base text-[#141210] placeholder:text-[#8E837A] focus:outline-none"
               />
               <button
                 type="submit"
-                className="px-4 py-1.5 bg-[#231917] text-white text-xs font-medium whitespace-nowrap shrink-0 hover:bg-[#3A2B27] transition-colors"
+                className="px-3 sm:px-4 py-2 bg-[#231917] text-white text-xs font-medium whitespace-nowrap shrink-0 hover:bg-[#3A2B27] transition-colors"
               >
                 Search
               </button>
@@ -421,7 +421,7 @@ export function Header() {
                 type="button"
                 onClick={() => setIsSearchOpen(false)}
                 aria-label="Close search"
-                className="p-1.5 text-[#6E6259] hover:text-[#141210]"
+                className="w-9 h-9 flex items-center justify-center text-[#6E6259] hover:text-[#141210] shrink-0"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -488,10 +488,10 @@ export function Header() {
           />
           <aside
             aria-label="Mobile navigation"
-            className="relative w-full max-w-[340px] bg-white h-full overflow-y-auto flex flex-col justify-between p-6 shadow-xl z-10"
+            className="relative w-[88vw] max-w-[340px] bg-white h-full overflow-y-auto flex flex-col justify-between p-5 sm:p-6 shadow-xl z-10"
           >
             <div>
-              <div className="flex items-center justify-between pb-5 border-b border-[#E6E0D8]">
+              <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
                 <span className="font-editorial text-xl font-semibold tracking-[0.06em] text-[#231917] uppercase">
                   {siteConfig.brandName}
                 </span>
@@ -499,7 +499,7 @@ export function Header() {
                   type="button"
                   onClick={() => setIsMobileDrawerOpen(false)}
                   aria-label="Close mobile menu"
-                  className="w-10 h-10 flex items-center justify-center text-[#231917]"
+                  className="w-11 h-11 flex items-center justify-center text-[#231917]"
                 >
                   <X className="w-5 h-5" />
                 </button>

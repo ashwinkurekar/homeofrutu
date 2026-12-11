@@ -65,8 +65,12 @@ export interface Product {
   createdAt: string;
   /** Primary studio photograph if available, otherwise uses bespoke garment silhouette plate */
   primaryImage?: string;
+  /** Ordered list of product image URLs (mirrors products.image_urls text[]) */
+  imageUrls?: string[];
   /** Optional alternate photograph or focal position */
   imageFocalPosition?: string;
+  /** Whether product is visible on storefront (mirrors products.is_active) */
+  isActive?: boolean;
   /** Bespoke studio SVG garment illustration type for rich, distinct product visuals */
   silhouette: GarmentSilhouette;
   patternType?: 'floral' | 'geometric' | 'solid' | 'striped' | 'embroidered';
@@ -164,7 +168,9 @@ export interface AdminCategoryRecord {
   name: string;
   slug: CategorySlug;
   description: string;
+  imageUrl?: string;
   displayOrder: number;
+  isActive?: boolean;
 }
 
 export interface AdminOrderRecord {

@@ -82,8 +82,8 @@ export function FaqPage() {
           })}
         </div>
 
-        <div className="mt-10 p-6 bg-[#FAF8F5] border border-[#E6E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
+        <div className="mt-10 p-5 sm:p-6 bg-[#FAF8F5] border border-[#E6E0D8] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-[#141210]">Still need assistance?</p>
             <p className="text-xs text-[#6E6259] mt-0.5">
               Chat with our styling &amp; customer support desk on WhatsApp ({siteConfig.whatsapp.displayNumber}).
@@ -93,7 +93,7 @@ export function FaqPage() {
             href={buildSupportWhatsAppUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
+            className="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center px-5 py-3 bg-[#231917] text-white text-xs font-semibold uppercase tracking-[0.12em] whitespace-nowrap shrink-0"
           >
             Chat on WhatsApp
           </a>
@@ -131,14 +131,14 @@ export function SizeGuidePage() {
             Kurtis, Dresses, Tops &amp; Co-ord Sets (Body Measurements in Inches)
           </h2>
           <div className="overflow-x-auto border border-[#E6E0D8]">
-            <table className="w-full text-left text-sm tabular-nums">
+            <table className="w-full text-left text-xs sm:text-sm tabular-nums">
               <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-xs uppercase tracking-wider text-[#6E6259]">
                 <tr>
-                  <th className="py-3.5 px-5">Size</th>
-                  <th className="py-3.5 px-5">Bust</th>
-                  <th className="py-3.5 px-5">Waist</th>
-                  <th className="py-3.5 px-5">Hip</th>
-                  <th className="py-3.5 px-5">Shoulder</th>
+                  <th className="py-3 px-3 sm:px-5">Size</th>
+                  <th className="py-3 px-3 sm:px-5">Bust</th>
+                  <th className="py-3 px-3 sm:px-5">Waist</th>
+                  <th className="py-3 px-3 sm:px-5">Hip</th>
+                  <th className="py-3 px-3 sm:px-5">Shoulder</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0EBE4]">
@@ -151,11 +151,11 @@ export function SizeGuidePage() {
                   ['XXL', '42"', '36"', '45"', '16.0"'],
                 ].map(([sz, bust, waist, hip, sh]) => (
                   <tr key={sz}>
-                    <td className="py-3.5 px-5 font-semibold">{sz}</td>
-                    <td className="py-3.5 px-5">{bust}</td>
-                    <td className="py-3.5 px-5">{waist}</td>
-                    <td className="py-3.5 px-5">{hip}</td>
-                    <td className="py-3.5 px-5">{sh}</td>
+                    <td className="py-3 px-3 sm:px-5 font-semibold">{sz}</td>
+                    <td className="py-3 px-3 sm:px-5">{bust}</td>
+                    <td className="py-3 px-3 sm:px-5">{waist}</td>
+                    <td className="py-3 px-3 sm:px-5">{hip}</td>
+                    <td className="py-3 px-3 sm:px-5">{sh}</td>
                   </tr>
                 ))}
               </tbody>
@@ -168,14 +168,14 @@ export function SizeGuidePage() {
             Bottoms: Wide-Leg Trousers, Straight Pants &amp; Palazzos
           </h2>
           <div className="overflow-x-auto border border-[#E6E0D8]">
-            <table className="w-full text-left text-sm tabular-nums">
+            <table className="w-full text-left text-xs sm:text-sm tabular-nums">
               <thead className="bg-[#FAF8F5] border-b border-[#E6E0D8] text-xs uppercase tracking-wider text-[#6E6259]">
                 <tr>
-                  <th className="py-3.5 px-5">Size</th>
-                  <th className="py-3.5 px-5">Waist</th>
-                  <th className="py-3.5 px-5">Hip</th>
-                  <th className="py-3.5 px-5">Inseam (Approx.)</th>
-                  <th className="py-3.5 px-5">Outseam Length</th>
+                  <th className="py-3 px-3 sm:px-5">Size</th>
+                  <th className="py-3 px-3 sm:px-5">Waist</th>
+                  <th className="py-3 px-3 sm:px-5">Hip</th>
+                  <th className="py-3 px-3 sm:px-5">Inseam (Approx.)</th>
+                  <th className="py-3 px-3 sm:px-5">Outseam Length</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#F0EBE4]">
@@ -188,11 +188,11 @@ export function SizeGuidePage() {
                   ['XXL', '36"', '45"', '28.5"', '41.0"'],
                 ].map(([sz, w, h, ins, out]) => (
                   <tr key={sz}>
-                    <td className="py-3.5 px-5 font-semibold">{sz}</td>
-                    <td className="py-3.5 px-5">{w}</td>
-                    <td className="py-3.5 px-5">{h}</td>
-                    <td className="py-3.5 px-5">{ins}</td>
-                    <td className="py-3.5 px-5">{out}</td>
+                    <td className="py-3 px-3 sm:px-5 font-semibold">{sz}</td>
+                    <td className="py-3 px-3 sm:px-5">{w}</td>
+                    <td className="py-3 px-3 sm:px-5">{h}</td>
+                    <td className="py-3 px-3 sm:px-5">{ins}</td>
+                    <td className="py-3 px-3 sm:px-5">{out}</td>
                   </tr>
                 ))}
               </tbody>

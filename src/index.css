@@ -13,11 +13,12 @@
 }
 
 @layer base {
-  html {
+  html, body {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
     background-color: #ffffff;
     color: #141210;
+    overflow-x: clip;
   }
 
   h1, h2, .font-editorial {

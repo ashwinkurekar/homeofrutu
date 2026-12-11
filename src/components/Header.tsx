@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Heart,
   Menu,
@@ -182,6 +183,27 @@ export function Header() {
     }
   }, [isSearchOpen]);
 
+  useEffect(() => {
+    if (!isMobileDrawerOpen) return;
+    const previousBodyOverflow = document.body.style.overflow;
+    const previousHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setIsMobileDrawerOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      document.body.style.overflow = previousBodyOverflow;
+      document.documentElement.style.overflow = previousHtmlOverflow;
+    };
+  }, [isMobileDrawerOpen]);
+
   const handleMenuMouseEnter = () => {
     if (hoverTimeoutRef.current) {
       window.clearTimeout(hoverTimeoutRef.current);
@@ -201,6 +223,7 @@ export function Header() {
   };
 
   const handleMenuButtonClick = () => {
+    setIsSearchOpen(false);
     if (window.innerWidth < 1024) {
       setIsMobileDrawerOpen((prev) => !prev);
       setIsMegaMenuOpen(false);
@@ -293,6 +316,7 @@ export function Header() {
             onClick={() => {
               setIsSearchOpen((prev) => !prev);
               setIsMegaMenuOpen(false);
+              setIsMobileDrawerOpen(false);
             }}
             aria-label="Search products"
             className="w-8 h-10 min-[375px]:w-9 sm:w-10 sm:h-10 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors"
@@ -323,7 +347,12 @@ export function Header() {
 
           <button
             type="button"
-            onClick={openDrawer}
+            onClick={() => {
+              setIsMobileDrawerOpen(false);
+              setIsMegaMenuOpen(false);
+              setIsSearchOpen(false);
+              openDrawer();
+            }}
             aria-label={`Shopping cart with ${itemCount} items`}
             className="inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-2 border border-[#E6E0D8] hover:border-[#231917] text-[#141210] text-xs font-medium transition-colors whitespace-nowrap shrink-0 min-h-[36px]"
           >
@@ -478,86 +507,126 @@ export function Header() {
         </div>
       )}
 
-      {/* Mobile Slide-Out Navigation Drawer */}
-      {isMobileDrawerOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden flex">
+      {/* Mobile Slide-Out Navigation Drawer (Portaled to document.body to escape header backdrop-blur containing block & z-40 stacking context) */}
+      {isMobileDrawerOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-black/40"
-            onClick={() => setIsMobileDrawerOpen(false)}
-            aria-hidden="true"
-          />
-          <aside
-            aria-label="Mobile navigation"
-            className="relative w-[88vw] max-w-[340px] bg-white h-full overflow-y-auto flex flex-col justify-between p-5 sm:p-6 shadow-xl z-10"
+            className="fixed inset-0 z-[100] lg:hidden flex"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Mobile navigation menu"
           >
-            <div>
-              <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
-                <span className="font-editorial text-xl font-semibold tracking-[0.06em] text-[#231917] uppercase">
-                  {siteConfig.brandName}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setIsMobileDrawerOpen(false)}
-                  aria-label="Close mobile menu"
-                  className="w-11 h-11 flex items-center justify-center text-[#231917]"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              <nav className="py-4 divide-y divide-[#F0EBE4]">
-                {[
-                  { label: 'Home', to: '/' },
-                  { label: 'New Arrivals', to: '/new-arrivals' },
-                  { label: 'Best Sellers', to: '/best-sellers' },
-                  { label: 'Shop All', to: '/shop' },
-                  { label: 'Kurtis', to: '/category/kurtis' },
-                  { label: 'Dresses', to: '/category/dresses' },
-                  { label: 'Co-ord Sets', to: '/category/co-ord-sets' },
-                  { label: 'Tops', to: '/category/tops' },
-                  { label: 'Bottoms', to: '/category/bottoms' },
-                  { label: 'Accessories', to: '/category/accessories' },
-                ].map((link) => (
+            <div
+              className="fixed inset-0 bg-black/55"
+              onClick={() => setIsMobileDrawerOpen(false)}
+              aria-hidden="true"
+            />
+            <aside
+              aria-label="Mobile navigation"
+              className="relative z-10 w-[88vw] max-w-[340px] h-[100dvh] max-h-screen bg-[#FFFFFF] text-[#141210] overflow-y-auto overscroll-contain flex flex-col justify-between p-5 sm:p-6 shadow-2xl"
+            >
+              <div>
+                <div className="flex items-center justify-between pb-4 border-b border-[#E6E0D8]">
                   <Link
-                    key={link.to}
-                    to={link.to}
-                    className="flex items-center justify-between py-3.5 text-sm font-medium text-[#141210]"
+                    to="/"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="font-editorial text-lg min-[360px]:text-xl font-semibold tracking-[0.06em] text-[#231917] uppercase"
                   >
-                    <span>{link.label}</span>
-                    <ChevronRight className="w-4 h-4 text-[#8E837A]" />
+                    {siteConfig.brandName}
                   </Link>
-                ))}
-              </nav>
+                  <button
+                    type="button"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    aria-label="Close mobile menu"
+                    className="w-11 h-11 -mr-2 flex items-center justify-center text-[#231917] hover:bg-[#F3EFEA] transition-colors shrink-0"
+                  >
+                    <X className="w-5 h-5" />
+                  </button>
+                </div>
 
-              <div className="pt-4 border-t border-[#E6E0D8] space-y-2.5 text-sm text-[#5C4D44]">
-                <Link to="/wishlist" className="block py-1.5 hover:text-[#141210]">
-                  Wishlist ({wishlistCount})
-                </Link>
-                <Link to="/cart" className="block py-1.5 hover:text-[#141210]">
-                  Shopping Cart ({itemCount})
-                </Link>
-                <Link to="/account" className="block py-1.5 hover:text-[#141210]">
-                  My Account
-                </Link>
-                <Link to="/size-guide" className="block py-1.5 hover:text-[#141210]">
-                  Size Guide
-                </Link>
-                <Link to="/about" className="block py-1.5 hover:text-[#141210]">
-                  About Us
-                </Link>
-                <Link to="/contact" className="block py-1.5 hover:text-[#141210]">
-                  Contact Us
-                </Link>
+                <nav
+                  aria-label="Mobile category links"
+                  className="py-3 divide-y divide-[#F0EBE4]"
+                >
+                  {[
+                    { label: 'Home', to: '/' },
+                    { label: 'New Arrivals', to: '/new-arrivals' },
+                    { label: 'Best Sellers', to: '/best-sellers' },
+                    { label: 'Shop All', to: '/shop' },
+                    { label: 'Kurtis', to: '/category/kurtis' },
+                    { label: 'Dresses', to: '/category/dresses' },
+                    { label: 'Co-ord Sets', to: '/category/co-ord-sets' },
+                    { label: 'Tops', to: '/category/tops' },
+                    { label: 'Bottoms', to: '/category/bottoms' },
+                    { label: 'Accessories', to: '/category/accessories' },
+                  ].map((link) => (
+                    <Link
+                      key={link.to}
+                      to={link.to}
+                      onClick={() => setIsMobileDrawerOpen(false)}
+                      className="flex items-center justify-between py-3.5 text-sm font-medium text-[#141210] hover:text-[#8C5A3C] transition-colors"
+                    >
+                      <span>{link.label}</span>
+                      <ChevronRight className="w-4 h-4 text-[#8E837A] shrink-0" />
+                    </Link>
+                  ))}
+                </nav>
+
+                <div className="pt-4 border-t border-[#E6E0D8] space-y-1 text-sm text-[#5C4D44]">
+                  <Link
+                    to="/wishlist"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    Wishlist ({wishlistCount})
+                  </Link>
+                  <Link
+                    to="/cart"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    Shopping Cart ({itemCount})
+                  </Link>
+                  <Link
+                    to="/account"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    My Account
+                  </Link>
+                  <Link
+                    to="/size-guide"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    Size Guide
+                  </Link>
+                  <Link
+                    to="/about"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    About Us
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setIsMobileDrawerOpen(false)}
+                    className="block py-2 hover:text-[#141210]"
+                  >
+                    Contact Us
+                  </Link>
+                </div>
               </div>
-            </div>
 
-            <div className="pt-6 border-t border-[#E6E0D8] text-xs text-[#6E6259]">
-              <p className="font-medium text-[#231917]">WhatsApp Customer Support</p>
-              <p className="mt-1">{siteConfig.whatsapp.displayNumber}</p>
-            </div>
-          </aside>
-        </div>
-      )}
+              <div className="pt-6 mt-4 border-t border-[#E6E0D8] text-xs text-[#6E6259]">
+                <p className="font-medium text-[#231917]">WhatsApp Customer Support</p>
+                <p className="mt-1">{siteConfig.whatsapp.displayNumber}</p>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }

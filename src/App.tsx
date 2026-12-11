@@ -13,6 +13,7 @@ import {
   ResetPasswordPage,
 } from '@/src/pages/AccountPages';
 import { AdminPage } from '@/src/pages/AdminPage';
+import { AuthCallbackPage } from '@/src/pages/AuthCallbackPage';
 import { CartPage } from '@/src/pages/CartPage';
 import { CheckoutPage } from '@/src/pages/CheckoutPage';
 import { ContactPage } from '@/src/pages/ContactPage';
@@ -260,6 +261,14 @@ export default function App() {
                   element={
                     <Layout>
                       <ResetPasswordPage />
+                    </Layout>
+                  }
+                />
+                <Route
+                  path="/auth/callback"
+                  element={
+                    <Layout>
+                      <AuthCallbackPage />
                     </Layout>
                   }
                 />

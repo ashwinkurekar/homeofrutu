@@ -1,12 +1,62 @@
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { siteConfig } from '@/src/config/siteConfig';
 
 interface PublicRuntimeConfig {
   VITE_SUPABASE_URL?: string;
   VITE_SUPABASE_ANON_KEY?: string;
+  VITE_SITE_URL?: string;
 }
 
 interface WindowWithPublicConfig extends Window {
   __PUBLIC_CONFIG__?: PublicRuntimeConfig;
+}
+
+function isLocalHostname(hostname: string): boolean {
+  const lower = hostname.toLowerCase();
+  return (
+    lower === 'localhost' ||
+    lower === '127.0.0.1' ||
+    lower === '[::1]' ||
+    lower === '0.0.0.0' ||
+    lower.endsWith('.localhost')
+  );
+}
+
+/**
+ * Resolves the canonical origin for Supabase email confirmation & password reset redirects.
+ * - Uses explicit VITE_SITE_URL when provided (if non-local).
+ * - Preserves Google AI Studio preview origins (*.run.app) so dev-preview testing works.
+ * - Uses current HTTPS non-local origin (e.g. https://house-of-rutu.vercel.app).
+ * - Never allows localhost/127.0.0.1 to become the redirect URL; falls back to productionUrl.
+ */
+export function getAuthRedirectOrigin(): string {
+  const configuredSiteUrl = (
+    import.meta.env.VITE_SITE_URL?.trim() ||
+    (typeof window !== 'undefined'
+      ? (window as WindowWithPublicConfig).__PUBLIC_CONFIG__?.VITE_SITE_URL?.trim()
+      : '') ||
+    ''
+  );
+
+  if (configuredSiteUrl) {
+    try {
+      const parsed = new URL(configuredSiteUrl);
+      if (parsed.protocol === 'https:' && !isLocalHostname(parsed.hostname)) {
+        return parsed.origin;
+      }
+    } catch {
+      // Ignore malformed VITE_SITE_URL and continue fallback resolution
+    }
+  }
+
+  if (typeof window !== 'undefined') {
+    const { protocol, hostname, origin } = window.location;
+    if (protocol === 'https:' && !isLocalHostname(hostname)) {
+      return origin;
+    }
+  }
+
+  return siteConfig.productionUrl;
 }
 
 function createConfiguredClient(url: string, anonKey: string): SupabaseClient {

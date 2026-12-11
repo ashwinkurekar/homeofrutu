@@ -7,6 +7,7 @@ export const siteConfig = {
   brandName: 'HOUSE OF RUTU',
   brandShortName: 'HR',
   tagline: 'Your Style, Your Story.',
+  productionUrl: 'https://house-of-rutu.vercel.app',
   description:
     'HOUSE OF RUTU is a contemporary minimalist fashion house crafting breathable kurtis, tailored dresses, linen co-ord sets, and everyday essentials.',
   currency: {

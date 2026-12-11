@@ -8,6 +8,7 @@ import React, {
 import type { Session, User } from '@supabase/supabase-js';
 import {
   ensureSupabaseClient,
+  getAuthRedirectOrigin,
   isSupabaseConfigured,
   supabase,
 } from '@/src/lib/supabaseClient';
@@ -165,7 +166,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         password,
         options: {
           data: { full_name: fullName.trim() },
-          emailRedirectTo: `${window.location.origin}/account`,
+          emailRedirectTo: `${getAuthRedirectOrigin()}/auth/callback`,
         },
       });
       if (error) return { error: error.message };
@@ -247,7 +248,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     try {
       const { error } = await client.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/reset-password`,
+        redirectTo: `${getAuthRedirectOrigin()}/auth/callback?next=/reset-password`,
       });
       if (error) return { error: error.message };
       return {};
